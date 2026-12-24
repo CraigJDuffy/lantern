@@ -25,7 +25,7 @@ ares-launch org.webosbrew.hbchannel -p '{"launchMode":"addRepository","url":"htt
 
 [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop) is a program for Windows, macOS and Linux that puts apps on the TV.
 
-1. Download `io.github.craigjduffy.lantern_1.0.0_all.ipk` from the [latest release](https://github.com/craigjduffy/lantern/releases/latest).
+1. Download `io.github.craigjduffy.lantern_1.0.1_all.ipk` from the [latest release](https://github.com/craigjduffy/lantern/releases/latest).
 2. Add your TV in Dev Manager. If it isn't rooted, install LG's *Developer Mode* app on the TV first, sign in there and switch *Dev Mode* and *Key Server* on.
 3. *Apps → Install*, and choose the file.
 
@@ -42,13 +42,13 @@ ares-setup-device
 ```
 
 ```bash
-ares-install io.github.craigjduffy.lantern_1.0.0_all.ipk
+ares-install io.github.craigjduffy.lantern_1.0.1_all.ipk
 ```
 
 ## Over SSH (rooted TV)
 
 ```bash
-scp -O io.github.craigjduffy.lantern_1.0.0_all.ipk root@TV_ADDRESS:/tmp/lantern.ipk
+scp -O io.github.craigjduffy.lantern_1.0.1_all.ipk root@TV_ADDRESS:/tmp/lantern.ipk
 ```
 
 ```bash

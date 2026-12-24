@@ -24,7 +24,7 @@ MIME = {'.m3u8': 'application/vnd.apple.mpegurl', '.m4s': 'video/iso.segment', '
 
 
 SUPPORTED_AUDIO = ('eac3', 'ac3', 'aac', 'mp3')
-VERSION = '1.0.0'
+VERSION = '1.0.1'
 AGENT = 'Lantern/' + VERSION
 
 

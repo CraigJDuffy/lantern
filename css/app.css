@@ -216,6 +216,7 @@ video::cue { font-family: "LG Smart UI", Helvetica, Arial, sans-serif; font-size
 .searchbar { padding: 0 3.2rem 1rem; }
 .searchbar input { width: 40rem; font-size: 1.3rem; }
 .empty-s { color: var(--dim); font-size: 1.2rem; padding: 2rem 0; }
+#rows > .none { padding: 1.5rem 3.2rem; line-height: 1.6; } #rows > .none b { color: var(--text); }
 .poster .chk, .card .chk { position: absolute; right: .4rem; top: .4rem; width: 1.4rem; height: 1.4rem; line-height: 1.4rem; text-align: center; border-radius: 50%; background: var(--accent2); color: #001; font-style: normal; font-weight: 800; font-size: .85rem; }
 .dhint { padding: .1rem 3.2rem 0; font-size: .8rem; color: var(--dim); }
 .ver { margin-top: 1.2rem; font-size: .85rem; color: var(--dim); opacity: .7; display: flex; justify-content: space-between; }

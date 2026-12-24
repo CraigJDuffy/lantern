@@ -176,7 +176,7 @@
   function pathKey(u) { try { return new URL(u).pathname; } catch (e) { return u; } }
   function scheduleSync(ms) { clearTimeout(syncTimer); syncTimer = setTimeout(syncHistory, ms || 3000); }
   function syncHistory() {
-    if (!lib.items.length) return;
+    if (!lib.items.length && !Object.keys(follow).length) return;
     if (syncBusy) { syncAgain = true; return; }
     syncBusy = true; syncAgain = false;
     var byPath = {}, out = { progress: {}, watched: {}, progDel: {}, watchDel: {}, shows: follow, fixes: fix }, rev = histRev, mac = false;
@@ -719,10 +719,11 @@
     homeDrawn = homeState();
     if (filter === 'all') {
       html += rowHTML('Continue Watching', continuing(), true);
-      var soon = coming().slice(0, 12), next = lib.items.length && Meta.enabled() ? rowHTML('Coming Up', soon, true, function (it) { return comeText(toCome(it)); }, listCard()) : '';
+      var soon = coming().slice(0, 12), none = !lib.items.length, next = (!none || getCfg().url) && Meta.enabled() ? rowHTML('Coming Up', soon, true, function (it) { return comeText(toCome(it)); }, listCard()) : '';
       if (soon.length) html += next;
       html += rowHTML('Recently Added Movies', of('movie').sort(byAdded).slice(0, 24));
       html += rowHTML('Recently Added TV Shows', of('tv').sort(byAdded).slice(0, 24)) + (soon.length ? '' : next);      // nothing coming: only the way to the list, at the end
+      if (none && next) html += '<div class="empty-s none">' + whyEmpty() + '</div>';      // nothing to play, but what is coming is still worth knowing
     } else if (filter === 'search') {
       html = '<div class="searchbar"><input class="f" id="q" type="text" placeholder="Search your library…" autocomplete="off" readonly></div><div class="grid" id="grid"></div>';
     } else html = gridHTML();
@@ -734,10 +735,13 @@
     } else if (filter !== 'all') drawGrid();
     $('#empty').classList.toggle('hidden', !!html);
     if (html) return;
-    $('#empty').innerHTML = lib.items.length ? 'Nothing here yet.' : scanning ? 'Reading your library…<br><span id="scan-n"></span>'
+    $('#empty').innerHTML = lib.items.length ? 'Nothing here yet.' : whyEmpty();
+    heroClear();
+  }
+  function whyEmpty() {
+    return scanning ? 'Reading your library…<br><span id="scan-n"></span>'
       : !getCfg().url ? 'No library yet.<br>Open <b>Settings</b> to connect your WebDAV server.'
       : (scanProblem ? esc(scanProblem) : 'There are no videos in your library folders.') + '<br>Choose <b>Rescan</b> to try again, or check the <b>Settings</b>.';
-    heroClear();
   }
   /* Draw the library again without losing your place: the same title in the same row, or else the one that took its place. */
   function placeOf(el) {
@@ -2971,7 +2975,7 @@
     if (!c.url) { if (current !== 'settings') openSettings(); return Promise.resolve(false); }
     scanning = true; scanProblem = scanNote = ''; scanAt = Date.now();
     say('Connecting…');
-    if (!lib.items.length && current === 'home') renderHome();
+    if (!lib.items.length && current === 'home') redrawHome();
     return WebDAV.scan(function (n) {
       if (me !== scanNo) return;
       say('Scanning… ' + n + ' video files found'); var s = $('#scan-n'); if (s) s.textContent = n + ' video files found so far';
@@ -2982,12 +2986,12 @@
       netTrouble = !!worst && worst.error.status !== 404 && worst.error.status !== 401 && worst.error.status !== 403;
       if (worst && (tops.length >= r.roots || worst.error.status === 401)) {
         scanProblem = whyNot(worst); say(scanProblem, 'err');
-        if (!lib.items.length && current === 'home') renderHome();
+        if (!lib.items.length && current === 'home') redrawHome();
         return false;
       }
       scanOkAt = Date.now();
       scanNote = tops.map(function (p) { return ' ' + whyNot(p); }).join('');
-      takeOver(r, how);
+      takeOver(r, how); if (!lib.items.length && current === 'home') redrawHome();      // still empty: it said "Reading your library" until now
       say('Found ' + r.files.length + ' files in ' + lib.items.length + ' titles.' + scanNote, 'ok');
       if (how === 'save' && scanNote) toast(scanNote.trim(), 7000);
       return true;
