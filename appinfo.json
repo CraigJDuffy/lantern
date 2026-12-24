@@ -1,0 +1,14 @@
+{
+  "id": "io.github.craigjduffy.lantern",
+  "version": "1.0.0",
+  "vendor": "Lantern",
+  "type": "web",
+  "main": "index.html",
+  "title": "Lantern",
+  "icon": "lantern-icon.png",
+  "largeIcon": "lantern-icon-large.png",
+  "bgColor": "#060e11",
+  "splashBackground": "lantern-splash.png",
+  "disableBackHistoryAPI": true,
+  "uiRevision": 2
+}

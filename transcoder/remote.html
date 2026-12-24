@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<!-- The phone as a remote control for Lantern. Served by the TV's helper (phone.py) while Lantern is open; the long key in the address is what lets a phone in. -->
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="robots" content="noindex"><title>Lantern</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lantern"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#060e11">
+<link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png">
+<style>
+:root { color-scheme: dark; --line: #29434b; --box: #16292f; --dim: #95a7a9; --gold: #ffb938; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { background: #060e11; }
+body { margin: 0; padding: calc(env(safe-area-inset-top) + .9rem) 1rem calc(env(safe-area-inset-bottom) + 6rem); font: 16px/1.4 -apple-system, system-ui, Roboto, sans-serif; color: #f7f4ec; background: radial-gradient(90% 22rem at 70% 0, #0d3a42, #060e11) no-repeat; -webkit-text-size-adjust: 100%; }
+main { max-width: 34rem; margin: auto; } h1, h2, h3, p { margin: 0; } h1 { font-size: 1.3rem; } h3 { margin: 1.3rem 0 .6rem; font-size: 1rem; }
+button, select, input { font: inherit; color: inherit; } button { touch-action: manipulation; -webkit-user-select: none; user-select: none; cursor: pointer; }
+button, select, input[type=search], #type input { min-height: 2.75rem; padding: .5rem .9rem; background: var(--box); border: 1px solid var(--line); border-radius: .7rem; }
+button:active { background: var(--gold); color: #1c1200; } :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.gold { font-weight: 700; color: #1c1200; background: var(--gold); border-color: transparent; } .dim { color: var(--dim); } .hidden { display: none !important; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; }
+#net { font-size: .9rem; color: var(--dim); text-align: right; }
+#off { margin: 3rem 0; padding: 1.4rem; text-align: center; background: var(--box); border-radius: 1rem; white-space: pre-line; }
+#now { padding: 1rem; background: var(--box); border-radius: 1rem; } #art { height: 10.5rem; margin: -1rem -1rem .9rem; border-radius: 1rem 1rem 0 0; background: #0d2228 center / cover no-repeat; }
+#now h2 { font-size: 1.2rem; } #bar { width: 100%; height: 2.2rem; margin: .5rem 0 0; accent-color: var(--gold); }
+.times { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; font-size: .9rem; color: var(--dim); }
+.keys { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: .6rem; margin: .8rem 0; } .keys button { min-height: 3.4rem; font-weight: 600; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; } label { font-size: .85rem; color: var(--dim); } select { display: block; width: 100%; margin-top: .25rem; font-size: 1rem; color: #f7f4ec; }
+#now .wide { width: 100%; margin-top: .6rem; }
+#q { width: 100%; margin-top: 1.1rem; -webkit-appearance: none; appearance: none; }
+#type { position: sticky; z-index: 2; top: calc(env(safe-area-inset-top) + .5rem); margin-bottom: 1rem; padding: .9rem; background: #0c1b20; border: 1px solid var(--gold); border-radius: 1rem; }
+#pad #type { position: static; margin: 1rem 0 0; } #type label { display: block; margin-bottom: .45rem; } #type b { font-size: 1rem; color: #f7f4ec; } #type div { display: flex; gap: .6rem; } #type input { flex: 1; min-width: 0; -webkit-appearance: none; appearance: none; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.2rem, 1fr)); gap: .9rem .7rem; }
+.t { min-width: 0; min-height: 0; padding: 0; text-align: left; background: none; border: 0; border-radius: .6rem; } .t:active { background: none; color: inherit; opacity: .6; }
+.p { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 2 / 3; padding: .4rem; overflow: hidden; text-align: center; font-size: .8rem; color: var(--dim); background: #0d2228; border-radius: .6rem; }
+.p img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .p i { position: absolute; left: 0; bottom: 0; height: .25rem; background: var(--gold); }
+.t b, .t small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .t b { margin-top: .35rem; font-size: .88rem; font-weight: 600; } .t small { font-size: .78rem; color: var(--dim); }
+dialog { width: min(34rem, 100vw); max-width: none; max-height: 88vh; max-height: 88dvh; margin: auto auto 0; padding: 1.2rem 1rem calc(env(safe-area-inset-bottom) + 1.2rem); overflow: auto; color: inherit; background: #0c1b20; border: 0; border-radius: 1.2rem 1.2rem 0 0; } dialog::backdrop { background: rgba(0, 0, 0, .65); }
+#d .row { display: flex; gap: .6rem; margin: .9rem 0; } #d .row button { flex: 1; } #d .ov { display: -webkit-box; margin-top: .5rem; overflow: hidden; font-size: .92rem; color: var(--dim); -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.e { display: flex; align-items: center; gap: .7rem; width: 100%; margin-top: .4rem; text-align: left; } .e span { flex: 1; min-width: 0; } .e em { font-style: normal; font-size: .8rem; color: var(--gold); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; } .top h2 { font-size: 1.2rem; }
+#b-pad { position: fixed; right: 1rem; bottom: calc(env(safe-area-inset-bottom) + 1rem); min-height: 3.2rem; padding: 0 1.3rem; font-weight: 700; border-radius: 99px; box-shadow: 0 .4rem 1.4rem rgba(0, 0, 0, .5); }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; max-width: 20rem; margin: 1rem auto 0; } .pad button { min-height: 4.4rem; font-size: 1.3rem; } .pad .s { font-size: 1rem; }
+</style>
+</head>
+<body><main>
+<header><h1>Lantern</h1><span id="net" role="status">Connecting…</span></header>
+<p id="off" class="hidden"></p>
+<form id="type" class="hidden"><label id="ty-l">On the TV: <b id="ty-n"></b></label>
+  <div><input id="ty-t" type="text" maxlength="500" aria-labelledby="ty-l" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><input id="ty-p" class="hidden" type="password" maxlength="500" aria-labelledby="ty-l" autocomplete="off"><button id="ty-go" class="gold">Next</button></div></form>
+<section id="now" class="hidden" aria-label="Now playing">
+  <div id="art"></div><h2 id="n-t"></h2><p id="n-s" class="dim"></p>
+  <input type="range" id="bar" min="0" max="100" step="1" value="0" aria-label="Position in the film"><div class="times"><span id="t-a"></span><span id="t-b"></span></div>
+  <div class="keys"><button data-by="-10" aria-label="Ten seconds back">−10 s</button><button id="pp" class="gold">Pause</button><button data-by="30" aria-label="Thirty seconds on">+30 s</button></div>
+  <button id="skip" class="wide gold hidden"></button>
+  <div class="two"><label>Subtitles<select id="sub"></select></label><label>Sound<select id="aud"></select></label></div>
+  <div class="two" style="margin-top:.6rem"><button id="next">Next episode</button><button id="stop">Stop</button></div>
+</section>
+<section id="lib" class="hidden"><input type="search" id="q" placeholder="Search your library" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Search your library"><div id="list"></div></section>
+<button id="b-pad" class="gold hidden">Arrows</button>
+</main>
+<dialog id="d" aria-label="Title"></dialog>
+<dialog id="pad" aria-label="Arrow keys"><div class="top"><h2>Arrows</h2><button data-close>Close</button></div>
+  <div class="pad"><span></span><button data-k="up" aria-label="Up">▲</button><span></span><button data-k="left" aria-label="Left">◀</button><button data-k="ok" class="gold">OK</button><button data-k="right" aria-label="Right">▶</button><button data-k="back" class="s">Back</button><button data-k="down" aria-label="Down">▼</button><button data-k="info" class="s">Info</button></div></dialog>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), here = location.pathname.replace(/\/+$/, ''), sleep = ms => new Promise(r => setTimeout(r, ms));
+let st = {}, got = 0, lib = null, libRev = null, held = false, run = 0, title = null, told = 0;
+
+function call(path, opt, ms) { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); return fetch(here + path, Object.assign({ signal: c.signal, cache: 'no-store' }, opt)).finally(() => clearTimeout(t)); }
+async function tell(o) {                                       // something for the TV to do, or a question
+  try { const r = await call('/do', { method: 'POST', body: JSON.stringify(o) }, 14000); if (!r.ok) throw 0; $('#net').textContent = ''; return await r.json(); }
+  catch (e) { $('#net').textContent = 'The TV didn’t answer.'; return null; }
+}
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function time(t) { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); }
+function where() { return Math.min(st.dur || 1e9, (st.pos || 0) + (st.paused || st.busy ? 0 : performance.now() / 1000 - got)); }
+
+/* What the TV is doing: the answer comes when something changes. */
+async function watch(me) {
+  let n = 0, bad = 0;
+  while (me === run) {
+    try {
+      const r = await call('/state?n=' + n, {}, 32000); if (me !== run) return;
+      if (r.status === 404) { gone('This page no longer belongs to the TV.\nPoint the camera at a new code: in Lantern’s settings, “Phone remote…”.'); return; }
+      if (!r.ok) throw 0;
+      const j = await r.json(); if (me !== run) return;
+      if (j.n !== n) { n = j.n; st = j; got = performance.now() / 1000 - (j.age || 0); draw(); }
+      bad = 0;
+    } catch (e) { if (me !== run) return; n = 0; if (++bad > 1) gone('Lantern isn’t open on the TV.\nThis page carries on by itself as soon as it is.'); await sleep(bad > 1 ? 3000 : 700); }
+  }
+}
+function gone(text) { $('#off').textContent = text; $('#off').classList.remove('hidden'); $('#net').textContent = ''; ['#now', '#lib', '#b-pad', '#type'].forEach(x => $(x).classList.add('hidden')); fld = null; changed = moving = false; if ($('#d').open) $('#d').close(); if ($('#pad').open) $('#pad').close(); }
+document.addEventListener('visibilitychange', () => { run++; if (!document.hidden) watch(run); });
+
+function fill(sel, list, on) {                                 // only when something is different: an open list would close
+  const sig = JSON.stringify([list, on]); if (sel.dataset.sig === sig) return; sel.dataset.sig = sig; sel.textContent = '';
+  list.forEach(([value, text]) => { const o = el('option', text); o.value = value; sel.append(o); }); sel.value = on; sel.disabled = list.length < 2;
+}
+function draw() {
+  $('#off').classList.add('hidden'); $('#lib').classList.remove('hidden'); $('#b-pad').classList.remove('hidden'); $('#net').textContent = '';
+  $('#now').classList.toggle('hidden', !st.title); field();
+  if (st.title) {
+    $('#n-t').textContent = st.title; $('#n-s').textContent = st.sub || ''; $('#art').classList.toggle('hidden', !st.pic); const pic = st.pic ? 'url("' + encodeURI(st.pic) + '")' : ''; if ($('#art').dataset.u !== pic) { $('#art').dataset.u = pic; $('#art').style.backgroundImage = pic; }
+    $('#pp').textContent = st.busy ? 'Loading…' : st.paused ? '▶ Play' : 'Pause'; $('#skip').textContent = st.skip || ''; $('#skip').classList.toggle('hidden', !st.skip); $('#next').disabled = !st.next; $('#next').textContent = st.next ? 'Next: ' + st.next : 'Next episode';
+    fill($('#sub'), [[-1, 'Off']].concat((st.subs || []).map((x, i) => [i, x])), st.subOn); fill($('#aud'), (st.auds || []).map((x, i) => [i, x]), st.audOn); $('#bar').max = Math.max(1, Math.round(st.dur || 1)); tick();
+  }
+  if (st.lib !== libRev) { libRev = st.lib; tell({ do: 'lib' }).then(j => { if (j && j.list) { lib = j.list; list(); } else libRev = null; }); }
+}
+function tick() { if (!st.title) return; const t = held ? +$('#bar').value : where(); if (!held) $('#bar').value = Math.round(t); $('#t-a').textContent = time(t); $('#t-b').textContent = st.dur ? '−' + time(st.dur - t) : ''; }
+setInterval(tick, 500);
+$('#bar').addEventListener('input', () => { held = true; tick(); });
+$('#bar').addEventListener('change', () => { const t = +$('#bar').value; held = false; st.pos = t; got = performance.now() / 1000; tick(); tell({ do: 'to', t }); });
+document.querySelectorAll('[data-by]').forEach(b => { b.onclick = () => { const d = +b.dataset.by; st.pos = Math.max(0, where() + d); got = performance.now() / 1000; tick(); tell({ do: 'by', d }); }; });
+$('#pp').onclick = () => { if (st.busy) return; st.pos = where(); got = performance.now() / 1000; st.paused = !st.paused; draw(); tell({ do: st.paused ? 'pause' : 'resume' }); };
+$('#skip').onclick = () => tell({ do: 'skip' }); $('#next').onclick = () => tell({ do: 'next' }); $('#stop').onclick = () => tell({ do: 'stop' });
+$('#sub').onchange = e => tell({ do: 'sub', i: +e.target.value }); $('#aud').onchange = e => tell({ do: 'audio', i: +e.target.value });
+
+/* A text field is chosen on the TV: it can be typed here. Texts and keys go one after the other, so that none overtakes another. */
+let fld = null, changed = false, moving = false, sendT = 0, line = Promise.resolve();
+const box = () => $(fld && fld.kind === 'pass' ? '#ty-p' : '#ty-t'), inTurn = o => { line = line.then(() => tell(o)); };
+function flush() { clearTimeout(sendT); if (!fld || !changed || moving) return; changed = false; if (box().value || !fld.secret) inTurn({ do: 'text', f: fld.id, v: box().value }); }
+function field() {
+  const f = st.field, old = box();
+  if (!f) { flush(); fld = null; changed = moving = false; if ($('#type').contains(document.activeElement)) document.activeElement.blur(); $('#type').classList.add('hidden'); return; }
+  if (fld && fld.id === f.id) { fld = f; if (!moving && !changed && document.activeElement !== old && !f.secret) old.value = f.v; }
+  else {
+    const typed = moving && changed ? old.value : '', here = document.activeElement === old; if (!moving) flush();      // what was typed ahead belongs to the new field
+    fld = f; moving = false; changed = !!typed; const b = box(); b.value = typed || f.v; b.placeholder = f.has ? 'unchanged' : f.hint || ''; b.classList.remove('hidden');
+    $('#ty-n').textContent = f.label; $('#ty-go').textContent = f.find ? 'Search' : 'Next'; b.enterKeyHint = f.find ? 'search' : 'next'; b.inputMode = f.kind === 'url' ? 'url' : 'text'; $('#type').classList.remove('hidden');
+    if (here && b !== old) b.focus(); $('#ty-t').classList.toggle('hidden', b.id !== 'ty-t'); $('#ty-p').classList.toggle('hidden', b.id !== 'ty-p'); if (b !== old) old.value = ''; if (typed && !f.secret) sendT = setTimeout(flush, 250);
+  }
+}
+document.querySelectorAll('#type input').forEach(b => { b.addEventListener('input', () => { changed = true; clearTimeout(sendT); if (fld && !fld.secret && !moving) sendT = setTimeout(flush, 250); }); b.addEventListener('change', flush); });
+$('#ty-go').addEventListener('pointerdown', e => e.preventDefault());      // the keyboard stays open
+$('#type').addEventListener('submit', e => {
+  e.preventDefault(); if (!fld || moving) return; clearTimeout(sendT); const b = box(), o = { do: 'text', f: fld.id, done: true }; if (changed && (b.value || !fld.secret)) o.v = b.value; changed = false; inTurn(o);
+  if (fld.find) { b.blur(); return; }
+  moving = true; b.value = ''; const f = fld; setTimeout(() => { if (moving && fld && fld.id === f.id) { moving = false; if (!changed) box().value = fld.v; } }, 3000);
+});
+
+/* The library: names and pictures only */
+const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’.,:!?]/g, '');
+function card(x) {
+  const b = el('button', null, 't'), p = el('div', x.t, 'p'); b.type = 'button';
+  if (x.p) { const i = el('img'); i.loading = 'lazy'; i.alt = ''; i.src = x.p; i.onerror = () => i.remove(); p.append(i); }
+  if (x.c > 0) { const i = el('i'); i.style.width = x.c + '%'; p.append(i); }
+  b.append(p, el('b', x.t), el('small', x.n || x.y || ' ')); b.onclick = () => open_(x.id); return b;
+}
+function part(name, items) { if (!items.length) return []; const g = el('div', null, 'grid'); g.append(...items.map(card)); return [el('h3', name), g]; }
+function list() {
+  if (!lib) return; const words = plain($('#q').value).split(/\s+/).filter(Boolean), out = $('#list'); out.textContent = '';
+  if (words.length) { const hits = lib.filter(x => { const t = plain(x.t) + ' ' + (x.y || ''); return words.every(w => t.includes(w)); }); out.append(...(hits.length ? part(hits.length === 1 ? 'One title' : hits.length + ' titles', hits) : [el('p', 'Nothing in your library has that name.', 'dim')])); return; }
+  out.append(...part('Continue watching', lib.filter(x => x.o).sort((a, b) => a.o - b.o)), ...part('Films', lib.filter(x => x.k === 'movie')), ...part('Shows', lib.filter(x => x.k === 'tv')));
+}
+$('#q').addEventListener('input', list); $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+
+async function open_(id, s) {
+  const me = ++told, d = $('#d'); if (!d.open) { d.textContent = ''; d.append(el('p', 'One moment…', 'dim')); d.showModal(); }
+  const j = await tell({ do: 'title', id, s }); if (me !== told || !d.open) return;
+  if (!j || !j.id) { d.textContent = ''; d.append(el('p', 'The TV didn’t answer.', 'dim'), shut()); return; }
+  const top = el('div', null, 'top'), row = el('div', null, 'row'), go = el('button', j.play, 'gold'), show = el('button', 'Show on the TV'); d.textContent = ''; top.append(el('h2', j.t), shut()); row.append(go);
+  go.onclick = () => play({ id }); show.onclick = () => { tell({ do: 'show', id }); d.close(); };
+  if (j.resume) { const a = el('button', 'From the start'); a.onclick = () => play({ id, i: j.at, fresh: true }); row.append(a); }
+  d.append(top, el('p', j.y || '', 'dim'), row, show); if (j.ov) d.append(el('p', j.ov, 'ov'));
+  if (j.eps) {
+    d.append(el('h3', j.seasons.length > 1 ? 'Episodes' : j.seasons[0] ? 'Season ' + j.seasons[0] : 'Specials'));
+    if (j.seasons.length > 1) { const c = el('select'); c.setAttribute('aria-label', 'Season'); j.seasons.forEach(n => { const o = el('option', n ? 'Season ' + n : 'Specials'); o.value = n; c.append(o); }); c.value = j.s; c.onchange = () => open_(id, +c.value); d.append(c); }
+    j.eps.forEach(e => { const b = el('button', null, 'e'); b.append(el('span', e.n)); if (e.w || e.c) b.append(el('em', e.w ? '✓' : e.c + ' %')); b.onclick = () => play({ id, i: e.i }); d.append(b); });
+  }
+}
+function shut() { const b = el('button', 'Close'); b.onclick = () => $('#d').close(); return b; }
+function play(o) { tell(Object.assign({ do: 'play' }, o)); $('#d').close(); $('#q').value = ''; list(); scrollTo({ top: 0, behavior: 'smooth' }); }
+document.querySelectorAll('dialog').forEach(d => { d.addEventListener('click', e => { if (e.target === d || e.target.hasAttribute('data-close')) d.close(); }); d.addEventListener('close', () => { told++; }); });
+$('#b-pad').onclick = () => { $('#pad .top').after($('#type')); $('#pad').showModal(); }; $('#pad').addEventListener('close', () => $('#now').before($('#type')));
+document.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { if (b.dataset.k === 'ok' && fld) { box().focus(); return; } flush(); inTurn({ do: 'key', k: b.dataset.k }); }; });      // OK on a text field: the keyboard here, not the one on the TV
+watch(run);
+</script>
+</body></html>

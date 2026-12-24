@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern: a WebDAV media player for LG TVs</title>
+<meta name="description" content="Lantern turns a WebDAV folder into a film and TV library on your LG TV, and plays the files untouched: 4K, HDR10, Dolby Vision and Dolby Atmos. Free and open source.">
+<meta name="theme-color" content="#060e11">
+<link rel="canonical" href="https://craigjduffy.github.io/lantern/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lantern: a WebDAV media player for LG TVs">
+<meta property="og:description" content="Your own films and shows on your LG TV, with posters, resume, skip intro and subtitles. Free and open source.">
+<meta property="og:url" content="https://craigjduffy.github.io/lantern/">
+<meta property="og:image" content="https://craigjduffy.github.io/lantern/images/home.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffc34f'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23fffaea'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #060e11; --panel: #0e1c21; --line: #20363d; --text: #f7f4ec; --dim: #a5b5b7; --amber: #ffb938; --pale: #ffd36b; --on: #1c1200;
+  --head: "Gill Sans", "Gill Sans Nova", "Gill Sans MT", "Trebuchet MS", sans-serif;
+  --body: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; background: var(--bg); }
+body { font: 1.0625rem/1.6 var(--body); color: var(--text); overflow-x: hidden; }
+img { display: block; width: 100%; height: auto; }
+a { color: var(--pale); text-underline-offset: .2em; }
+a:hover { color: #fff; }
+:focus-visible { outline: 3px solid var(--pale); outline-offset: 3px; border-radius: 4px; }
+h1, h2 { font-family: var(--head); font-weight: 600; line-height: 1.1; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 5.6vw, 4.4rem); }
+h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
+h3 { font-size: 1.0625rem; line-height: 1.4; }
+.wrap { width: min(72rem, 100% - 2.5rem); margin-inline: auto; }
+.dim { color: var(--dim); }
+section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+
+/* the top: the lamp of the logo shines on the picture of the app */
+header { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(60rem 34rem at 12% 0, #12343d, transparent 72%); }
+nav { display: flex; align-items: center; gap: 1.75rem; padding-block: 1.5rem; }
+nav svg { display: block; height: 2.6rem; width: auto; }
+nav .logo { position: relative; margin-right: auto; }
+nav .logo::before { content: ""; position: absolute; z-index: -1; left: 1.2rem; top: 1.3rem; width: 90rem; height: 62rem; pointer-events: none;
+  background: radial-gradient(circle at 0 0, #ffcf7352, #ffcf731f 45%, #ffcf7300 88rem); clip-path: polygon(0 0, 100% 30%, 100% 100%, 46% 100%); }
+nav a { color: var(--text); text-decoration: none; }
+nav a:not(.logo):hover { text-decoration: underline; }
+.intro { padding-block: clamp(2rem, 5vw, 4rem) 0; }
+.intro p { max-width: 38rem; margin-top: 1.25rem; font-size: 1.2rem; color: #d3dcda; }
+.go { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+.btn { display: inline-block; padding: .8rem 1.4rem; border-radius: .6rem; font-weight: 700; text-decoration: none; background: #1b3037; color: var(--text); }
+.btn:hover { background: #274149; }
+.btn.main { background: var(--amber); color: var(--on); }
+.btn.main:hover { background: var(--pale); color: var(--on); }
+.intro .small { font-size: 1rem; }
+.stage { position: relative; margin-top: clamp(2.5rem, 6vw, 4.5rem); }
+.tv { position: relative; border: 1px solid #35505a; border-radius: .8rem; overflow: hidden; background: #000; }
+.stage .tv { box-shadow: 0 0 6rem #ffb93826; }
+
+/* one feature, one picture */
+.row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(1.75rem, 5vw, 4.5rem); align-items: center; }
+.row + .row { margin-top: clamp(3.5rem, 8vw, 6.5rem); }
+.row.flip .tv { order: -1; } .row.flip { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); }
+.row p { margin-top: 1rem; color: var(--dim); }
+
+.more { background: var(--panel); }
+.list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 2rem 3rem; margin-top: 2.5rem; }
+.list p { color: var(--dim); }
+
+.scroll { overflow-x: auto; margin-top: 2rem; }
+table { width: 100%; min-width: 38rem; border-collapse: collapse; }
+th, td { padding: .8rem 1rem .8rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+thead th { color: var(--pale); } tbody th { font-weight: 400; } td { width: 19%; }
+.needs { margin: 1.5rem 0 0; padding-left: 1.2rem; max-width: 46rem; } .needs li + li { margin-top: .6rem; }
+
+.install { border-top: 1px solid var(--line); }
+ol { margin-top: 2rem; padding-left: 1.4rem; max-width: 50rem; } ol li { padding-left: .5rem; } ol li + li { margin-top: 1.25rem; } ol li::marker { color: var(--pale); font-weight: 700; }
+.addr { display: flex; gap: .5rem; margin-top: .75rem; }
+.addr code { flex: 1; min-width: 0; padding: .75rem 1rem; border-radius: .6rem; background: var(--panel); border: 1px solid var(--line); font: .85rem/1.6 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.addr button { flex: none; min-width: 6.5rem; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+.after { margin-top: 2rem; max-width: 50rem; }
+
+footer { padding-block: 3rem 4rem; border-top: 1px solid var(--line); color: var(--dim); font-size: .95rem; }
+footer p { max-width: 54rem; } footer p + p { margin-top: 1rem; }
+
+@media (max-width: 48rem) {
+  .row, .row.flip { grid-template-columns: minmax(0, 1fr); } .row.flip .tv { order: 0; }
+  nav { gap: 1.1rem; } nav svg { height: 2.1rem; } nav .opt { display: none; }
+  .addr { flex-direction: column; } .addr button { padding-block: .75rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap" aria-label="Main">
+    <a class="logo" href="#top" aria-label="Lantern"><svg xmlns="http://www.w3.org/2000/svg" viewBox="4 0 376 100"><defs><linearGradient id="b" gradientUnits="userSpaceOnUse" x1="34" y1="0" x2="176" y2="0"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".55"/><stop offset=".4" stop-color="#ffcf73" stop-opacity=".2"/><stop offset="1" stop-color="#ffbf4d" stop-opacity="0"/></linearGradient></defs><path d="M34 34L176 17V83L34 66Z" fill="url(#b)"/><circle cx="34" cy="50" r="26" fill="#ffc34f"/><circle cx="34" cy="50" r="12.5" fill="#fffaea"/><path transform="translate(82 78) scale(.86)" d="M20.7 -68.2L20.7 -10.3L53.8 -10.3L53.8 0L7.5 0L7.5 -68.2ZM77.7 -46.5Q86.5 -46.5 91.2 -42.7Q95.8 -39 95.8 -32.3L95.8 -10Q95.8 -7.4 97.9 -7.4Q98.8 -7.4 100.4 -8.2Q102 -8.9 103 -9.9L103 -3Q96.7 0.9 91.5 0.9Q88.3 0.9 86.5 -0.2Q84.8 -1.3 84.1 -4Q77.2 0.9 70.3 0.9Q65.4 0.9 61.8 -2.4Q58.3 -5.8 58.3 -10.4Q58.3 -16.3 61.8 -19.7Q65.3 -23.1 74.1 -25.7L83.8 -28.5L83.8 -30.6Q83.8 -37.3 75.7 -37.3Q71.6 -37.3 67.5 -35.4Q63.4 -33.5 60 -29.8L60 -40.6Q67.5 -46.5 77.7 -46.5ZM70.4 -12.2Q70.4 -9.7 72 -8.2Q73.6 -6.7 75.9 -6.7Q79.9 -6.7 83.8 -10.3L83.8 -22.3Q78.8 -20.6 76 -19.1Q73.1 -17.6 71.8 -16Q70.4 -14.5 70.4 -12.2ZM136 -46.5Q143.4 -46.5 147.7 -41.7Q152.1 -36.9 152.1 -29L152.1 0L140.1 0L140.1 -27.8Q140.1 -32.2 138 -34.8Q135.9 -37.4 132.2 -37.4Q129.4 -37.4 127 -35.8Q124.6 -34.1 121.6 -30.3L121.6 0L109.6 0L109.6 -45.6L121.6 -45.6L121.6 -39.2Q125 -43.1 128.4 -44.8Q131.9 -46.5 136 -46.5ZM176.2 -57.7L177.2 -57.7L177.2 -45.6L192.8 -45.6L192.8 -36.5L177.2 -36.5L177.2 -15.5Q177.2 -12.4 179.1 -10.5Q180.9 -8.6 184.1 -8.6Q188.3 -8.6 193.8 -11.6L193.8 -2Q187.3 0.9 181.6 0.9Q173.9 0.9 169.6 -3.3Q165.2 -7.5 165.2 -14.7L165.2 -36.5L158.1 -36.5L158.1 -38.5ZM221 -46.5Q231.1 -46.5 237 -40Q242.8 -33.6 242.8 -22.2L242.8 -20.4L210.5 -20.4Q211.3 -14.3 215.1 -11Q218.9 -7.7 225.6 -7.7Q229.9 -7.7 233.9 -9.2Q237.9 -10.7 242.1 -13.7L242.1 -4.8Q234.1 0.9 222.7 0.9Q211.9 0.9 205.1 -5.6Q198.2 -12.1 198.2 -22.9Q198.2 -33.3 204.6 -39.9Q210.9 -46.5 221 -46.5ZM231.5 -27.7Q231.1 -32.7 228.5 -35.5Q226 -38.3 221.5 -38.3Q217 -38.3 214.2 -35.6Q211.5 -32.9 210.7 -27.7ZM278.3 -46.5Q280.7 -46.5 283 -45.4Q285.4 -44.3 288.4 -41.8L284.1 -31.3Q278.9 -35.2 275.7 -35.2Q272.9 -35.2 270.2 -33.1Q267.5 -31.1 265.9 -27.6Q264.3 -24.2 264.3 -20.8L264.3 0L252.2 0L252.2 -45.6L264.3 -45.6L264.3 -34L264.5 -34Q267.7 -40.6 271 -43.5Q274.4 -46.5 278.3 -46.5ZM320.5 -46.5Q327.8 -46.5 332.2 -41.7Q336.5 -36.9 336.5 -29L336.5 0L324.6 0L324.6 -27.8Q324.6 -32.2 322.4 -34.8Q320.3 -37.4 316.7 -37.4Q313.9 -37.4 311.4 -35.8Q309 -34.1 306.1 -30.3L306.1 0L294 0L294 -45.6L306.1 -45.6L306.1 -39.2Q309.4 -43.1 312.9 -44.8Q316.4 -46.5 320.5 -46.5Z" fill="#fff6e0"/></svg></a>
+    <a class="opt" href="#features">Features</a>
+    <a class="opt" href="#needs">What you need</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/craigjduffy/lantern">GitHub</a>
+  </nav>
+  <div class="wrap intro" id="top">
+    <h1>Your own films and shows, on&nbsp;your LG&nbsp;TV</h1>
+    <p>Lantern turns a WebDAV folder into a library with posters, seasons and <em>Continue Watching</em>. Your files play untouched, so 4K, HDR10, Dolby Vision and Dolby Atmos reach the TV as they are.</p>
+    <div class="go"><a class="btn main" href="#install">Install Lantern</a><a class="btn" href="https://github.com/craigjduffy/lantern">View on GitHub</a></div>
+    <p class="small">Free and open source. Works best on a rooted TV.</p>
+    <div class="stage"><div class="tv"><img src="images/home.png" width="1280" height="720" alt="Lantern's home screen, with a featured show, a Continue Watching row and a Coming Up row"></div></div>
+  </div>
+</header>
+
+<main>
+<section id="features">
+  <div class="wrap">
+    <div class="row">
+      <div><h2>See where you’re going</h2><p>Preview pictures and chapter names appear as you seek. <em>Skip intro</em> and <em>Next episode</em> turn up when you need them.</p></div>
+      <div class="tv"><img loading="lazy" src="images/scrub.png" width="1280" height="720" alt="Seeking through a film, with a preview picture and the chapter's name above the time line"></div>
+    </div>
+    <div class="row flip">
+      <div><h2>Missed that line?</h2><p>Press the blue button. Lantern goes back ten seconds and shows subtitles for just that bit.</p><p>It also reads the subtitles in your files or next to them, and can search SubDL for others.</p></div>
+      <div class="tv"><img loading="lazy" src="images/subs.png" width="1280" height="720" alt="The subtitle menu during a film"></div>
+    </div>
+    <div class="row">
+      <div><h2>Know what’s coming</h2><p>Follow a show or film, even one you’ve never had in your library. Lantern tells you when the next episode or the release is due.</p></div>
+      <div class="tv"><img loading="lazy" src="images/following.png" width="1280" height="720" alt="The list of followed shows and films, with the date of each next episode or release"></div>
+    </div>
+    <div class="row flip">
+      <div><h2>Make room again</h2><p>Clean up lists what you’ve watched, the biggest first. Tick what can go, and Lantern deletes it from your server once you confirm.</p></div>
+      <div class="tv"><img loading="lazy" src="images/clean.png" width="1280" height="720" alt="The Clean up page, with watched episodes and their sizes"></div>
+    </div>
+  </div>
+</section>
+
+<section class="more">
+  <div class="wrap">
+    <h2>And the rest</h2>
+    <div class="list">
+      <div><h3>Who is that?</h3><p>Pause to see the actors in the scene, with their roles.</p></div>
+      <div><h3>DTS and TrueHD</h3><p>Sound the TV can’t play is converted while you watch. The picture isn’t touched.</p></div>
+      <div><h3>Your phone as a remote</h3><p>Search, start, pause and jump from a page on your phone, and type with its keyboard. There’s no app to install.</p></div>
+      <div><h3>Codecs and bit rates</h3><p>A card shows exactly what is being played, and how.</p></div>
+      <div><h3>Trailers and cast</h3><p>Watch the trailer, or pick an actor to see what else you know them from.</p></div>
+      <div><h3>Wrong title?</h3><p>If a film was taken for another one, put it right on its page.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="needs">
+  <div class="wrap">
+    <h2>What you need</h2>
+    <ul class="needs">
+      <li><strong>An LG TV with webOS 23 or newer.</strong> So far Lantern has only been tested on one TV, an LG C2 with webOS 25.</li>
+      <li><strong>A WebDAV server</strong>, such as a NAS, a computer or put.io. <a href="https://github.com/craigjduffy/lantern/blob/main/docs/SERVER.md">Server tips</a></li>
+      <li><strong>A free TMDB key</strong> for posters and descriptions. Without one, Lantern shows names only.</li>
+    </ul>
+    <p class="after">Most servers ask for a login. For those you need either a rooted TV or the helper, a small program that comes with Lantern and runs on a computer at home.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="What works on which setup">
+      <table>
+        <thead><tr><td></td><th scope="col">Any TV</th><th scope="col">Rooted TV</th><th scope="col">With the helper</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Library, following, cast, trailers, Clean up</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">Servers with a login, and put.io</th><td>No</td><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">Embedded subtitles, chapters, codec card</th><td>No</td><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">Preview pictures, <em>Skip intro</em>, converted sound</th><td>No</td><td>On webOS 25</td><td>Yes, and faster</td></tr>
+          <tr><th scope="row">Actors in the scene</th><td>No</td><td>With two extra files</td><td>On a Mac</td></tr>
+          <tr><th scope="row">Phone as a remote</th><td>No</td><td>Yes</td><td>No</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="install" id="install">
+  <div class="wrap">
+    <h2>Install it on a rooted TV</h2>
+    <ol>
+      <li>Open the <a href="https://www.webosbrew.org/">Homebrew Channel</a> on your TV, go to <em>Settings</em> and choose <em>Add repository</em>.</li>
+      <li>Enter this address:
+        <div class="addr"><code id="addr">https://raw.githubusercontent.com/craigjduffy/lantern/main/store/apps.json</code><button class="btn" id="copy" type="button">Copy</button></div></li>
+      <li>Pick Lantern from the list and install it. Updates arrive the same way.</li>
+      <li>Open Lantern, enter your WebDAV address, login and TMDB key, and choose <em>Save &amp; Scan</em>.</li>
+    </ol>
+    <p class="after">No root? You can install it with LG’s Developer Mode. The <a href="https://github.com/craigjduffy/lantern/blob/main/docs/INSTALL.md">install guide</a> covers that, and <a href="https://github.com/craigjduffy/lantern/blob/main/docs/HELPER.md">the helper</a> has a page of its own.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Lantern was written by Claude, Anthropic’s AI model, for one person who tested it on their own TV. Nobody has reviewed the code line by line. If you find a mistake, please <a href="https://github.com/craigjduffy/lantern/issues">open an issue</a>.</p>
+    <p>Lantern plays files you already have. It comes with no films, no sources and no links to any. <a href="https://github.com/craigjduffy/lantern/blob/main/docs/PRIVACY.md">Privacy and security</a> · <a href="https://github.com/craigjduffy/lantern/blob/main/LICENSE">MIT licence</a></p>
+    <p>This product uses the TMDB API but is not endorsed or certified by TMDB. Lantern is not affiliated with LG, Dolby or put.io.</p>
+    <p>The pictures show a made-up library with posters drawn for it. The film stills are from <em>Sprite Fright</em> by Blender Studio (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>); a still stands in for the running film. <a href="https://github.com/craigjduffy/lantern#licence-and-credits">All credits</a></p>
+  </div>
+</footer>
+
+<script>
+document.getElementById('copy').onclick = function () {
+  var b = this, a = document.getElementById('addr');
+  function said(t) { b.textContent = t; setTimeout(function () { b.textContent = 'Copy'; }, 2000); }
+  function mark() { getSelection().selectAllChildren(a); said('Selected'); }
+  if (navigator.clipboard) navigator.clipboard.writeText(a.textContent).then(function () { said('Copied'); }, mark); else mark();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 300 300">
+  <defs>
+    <radialGradient id="bg" cx=".3" cy=".5" r="1"><stop offset="0" stop-color="#0f434c"/><stop offset=".6" stop-color="#071d23"/><stop offset="1" stop-color="#030b0e"/></radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe2a0"/><stop offset="1" stop-color="#ffbf4d" stop-opacity=".1"/></linearGradient>
+    <filter id="glow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <rect width="300" height="300" fill="url(#bg)"/>
+  <path d="M 94 124 L 300 34 L 300 266 L 94 176 Z" fill="url(#beam)"/>
+  <circle cx="90" cy="150" r="48" fill="#ffd37a" opacity=".75" filter="url(#glow)"/>
+  <circle cx="90" cy="150" r="39" fill="#ffc34f"/>
+  <circle cx="90" cy="150" r="19" fill="#fffaea"/>
+</svg>

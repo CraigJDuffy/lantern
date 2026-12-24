@@ -1,0 +1,73 @@
+{
+  "paging": {
+    "page": 1,
+    "count": 1,
+    "maxPage": 1,
+    "itemsTotal": 1,
+    "prevUrl": null,
+    "nextUrl": null
+  },
+  "packages": [
+    {
+      "id": "io.github.craigjduffy.lantern",
+      "title": "Lantern",
+      "iconUri": "https://raw.githubusercontent.com/craigjduffy/lantern/main/lantern-icon-large.png",
+      "manifestUrl": "https://github.com/craigjduffy/lantern/releases/latest/download/io.github.craigjduffy.lantern.manifest.json",
+      "manifest": {
+        "id": "io.github.craigjduffy.lantern",
+        "version": "1.0.0",
+        "type": "web",
+        "title": "Lantern",
+        "appDescription": "Your films and shows from a WebDAV server, in full quality",
+        "iconUri": "https://raw.githubusercontent.com/craigjduffy/lantern/main/lantern-icon-large.png",
+        "sourceUrl": "https://github.com/craigjduffy/lantern",
+        "rootRequired": "optional",
+        "ipkUrl": "https://github.com/craigjduffy/lantern/releases/download/v1.0.0/io.github.craigjduffy.lantern_1.0.0_all.ipk",
+        "ipkHash": {
+          "sha256": "6383caaff622059b0d20e2cd250d17488e1d1f17110ca7ac8cb81a2821accb3d"
+        },
+        "ipkSize": 2097854,
+        "installedSize": 2565563
+      },
+      "pool": "main",
+      "category": "homemedia",
+      "requirements": {
+        "webosRelease": ">=8.0"
+      },
+      "shortDescription": "Your films and shows from a WebDAV server, in full quality",
+      "fullDescriptionUrl": "https://raw.githubusercontent.com/craigjduffy/lantern/main/store/description.html",
+      "screenshots": [
+        {
+          "url": "https://raw.githubusercontent.com/craigjduffy/lantern/main/docs/images/home.png",
+          "caption": "The home screen: Continue Watching and Coming Up",
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "url": "https://raw.githubusercontent.com/craigjduffy/lantern/main/docs/images/show.png",
+          "caption": "A show with its seasons and episodes",
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "url": "https://raw.githubusercontent.com/craigjduffy/lantern/main/docs/images/scrub.png",
+          "caption": "Seeking with preview pictures and chapters",
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "url": "https://raw.githubusercontent.com/craigjduffy/lantern/main/docs/images/subs.png",
+          "caption": "Subtitles",
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "url": "https://raw.githubusercontent.com/craigjduffy/lantern/main/docs/images/following.png",
+          "caption": "Shows and films that Lantern keeps an eye on",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    }
+  ]
+}

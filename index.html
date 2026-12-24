@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="backdrop"></div>
+<div id="shade"></div>
+
+<!-- Home -->
+<section id="s-home" class="screen">
+  <header class="top">
+    <div class="brand" role="img" aria-label="Lantern"></div>
+    <nav>
+      <button class="f tab" data-filter="all">Home</button>
+      <button class="f tab" data-filter="movie">Movies</button>
+      <button class="f tab" data-filter="tv">TV Shows</button>
+      <button class="f tab" data-filter="search">Search</button>
+    </nav>
+    <div class="spacer"></div>
+    <button class="f pill warn hidden" id="btn-note" data-fid="note"></button>
+    <button class="f pill" id="btn-clean">Clean up</button>
+    <button class="f pill" id="btn-rescan">Rescan</button>
+    <button class="f pill" id="btn-settings">Settings</button>
+  </header>
+  <div class="hero">
+    <div class="hero-badges" id="hero-badges"></div>
+    <h1 id="hero-title"></h1>
+    <div class="hero-meta" id="hero-meta"></div>
+    <p id="hero-overview"></p>
+  </div>
+  <div id="rows"></div>
+  <div id="empty" class="empty hidden"></div>
+</section>
+
+<!-- Detail -->
+<section id="s-detail" class="screen hidden"></section>
+
+<!-- Clean up -->
+<section id="s-clean" class="screen hidden">
+  <div class="c-top">
+    <div><h1>Clean up</h1><p id="c-sum"></p></div>
+    <div class="btns"><button class="f btn" id="c-ask"></button><button class="f btn" id="c-all">Select all</button><button class="f btn del" id="c-del">Delete selected…</button></div>
+  </div>
+  <div id="c-list"></div>
+</section>
+
+<section id="s-follow" class="screen hidden">
+  <div class="c-top">
+    <div><h1>Following</h1><p id="f-sum"></p></div>
+    <div class="btns"><button class="f btn" id="f-add">Add a title…</button><button class="f btn hidden" id="f-cal">Calendar…</button><button class="f btn" id="f-over"></button><button class="f btn" id="f-off"></button></div>
+  </div>
+  <div id="f-list"></div>
+</section>
+
+<!-- What Lantern can do, and where -->
+<section id="s-guide" class="screen hidden">
+  <div class="c-top"><div><h1>What Lantern can do</h1><p id="g-sum">OK takes you there, or says how to get there.</p></div></div>
+  <div id="g-list" class="flist"></div>
+</section>
+
+<!-- Choosing a title at TMDB: the right one for a film or show, or a new one to follow -->
+<section id="s-pick" class="screen hidden">
+  <div class="c-top">
+    <div><h1 id="p-head"></h1><p id="p-sum"></p></div>
+    <div class="btns"><button class="f btn" id="p-auto">Choose automatically</button><button class="f btn" id="p-none">None of these</button></div>
+  </div>
+  <div class="searchbar"><input class="f" id="p-q" type="text" autocomplete="off" readonly></div>
+  <div id="p-list" class="flist"></div>
+</section>
+
+<!-- Who plays in a show; and somebody of them, with what else they are in -->
+<section id="s-cast" class="screen hidden">
+  <div class="c-top"><div><h1 id="a-head"></h1><p id="a-sum"></p></div></div>
+  <div id="a-list" class="flist"></div>
+</section>
+<section id="s-person" class="screen hidden">
+  <div class="c-top"><div class="w-top"><div id="w-face"></div><div><h1 id="w-head"></h1><p id="w-sum"></p></div></div></div>
+  <div id="w-list" class="flist"></div>
+</section>
+
+<!-- Settings -->
+<section id="s-settings" class="screen hidden">
+  <div class="panel">
+    <div class="brand big" role="img" aria-label="Lantern"></div>
+    <div class="s-head"><h2>Connect your library</h2><span><button class="f pill hidden" id="btn-guide">What Lantern can do…</button> <button class="f pill hidden" id="btn-remote">Phone remote…</button> <button class="f pill hidden" id="btn-phone">Fill in by phone…</button></span></div>
+    <p class="sub">Point Lantern at a WebDAV folder that holds your movies and TV shows.</p>
+    <label>WebDAV URL
+      <input class="f" id="in-url" type="url" placeholder="http://192.168.1.10:5005/media/" autocomplete="off" readonly>
+    </label>
+    <div class="two">
+      <label>Username
+        <input class="f" id="in-user" type="text" autocomplete="off" readonly>
+      </label>
+      <label>Password
+        <input class="f" id="in-pass" type="password" autocomplete="off" readonly>
+      </label>
+    </div>
+    <div class="two">
+    <label>Library folder(s) <span class="hint">(optional, separated by commas)</span>
+      <input class="f" id="in-folders" type="text" placeholder="Movies, TV" autocomplete="off" readonly>
+    </label>
+    <label>Sync profile <span class="hint">(optional, for a history shared by TVs)</span>
+      <input class="f" id="in-profile" type="text" placeholder="home" autocomplete="off" readonly>
+    </label>
+    </div>
+    <div class="two">
+    <label>Helper address <span class="hint">(optional, on a Mac or PC)</span>
+      <input class="f" id="in-tc" type="url" placeholder="http://192.168.1.20:8765" autocomplete="off" readonly>
+    </label>
+    <label id="l-tmdb">TMDB API key <span class="hint">(free at themoviedb.org)</span>
+      <input class="f" id="in-tmdb" type="text" placeholder="for posters and descriptions" autocomplete="off" readonly>
+    </label>
+    </div>
+    <div class="actions">
+      <button class="f primary" id="btn-save">Save &amp; Scan</button>
+      <button class="f" id="btn-cancel">Cancel</button>
+      <button class="f" id="btn-tc">Test helper</button>
+      <button class="f" id="btn-dts">DTS / TrueHD: Auto</button>
+      <button class="f hidden" id="btn-sonos">Sonos…</button>
+      <button class="f danger" id="btn-clear">Clear cache</button>
+    </div>
+    <div id="set-status" class="status"></div>
+    <div class="ver"><span>Lantern 1.0.0</span><span id="ver-help"></span><span id="ver-tv"></span></div>
+    <div class="ver">This product uses the TMDB API but is not endorsed or certified by TMDB.</div>
+  </div>
+</section>
+
+<!-- Player -->
+<section id="s-player" class="screen hidden">
+  <video id="video" preload="auto"></video>
+  <div id="pics"></div>
+  <div id="subdemo" class="hidden"><span>This is how subtitles look</span></div>
+  <div id="spinner" class="spinner hidden"><i></i><p id="busy"></p></div>
+  <div id="panel" class="panel-r hidden"></div>
+  <div id="info" class="infocard hidden"></div>
+  <div id="skip" class="skip hidden"><span id="skip-label">Skip intro</span></div>
+  <div id="msg" class="msg hidden"><b id="msg-t"></b><p id="msg-x"></p><small id="msg-k"></small></div>
+  <div id="osd" class="osd">
+    <div class="osd-top">
+      <div id="osd-title"></div>
+      <div id="osd-sub"></div>
+      <div id="who" class="hidden"></div>
+    </div>
+    <div class="osd-bottom">
+      <div class="osd-row">
+        <div class="osd-hint"><span id="osd-sleep"></span>▲ Audio, subtitles, more &nbsp;&nbsp; ▼ Stats &nbsp;&nbsp; <i class="blue"></i> What did they say?</div>
+      </div>
+      <div class="barwrap">
+        <div id="scrub" class="scrub hidden"><img id="scrub-img" class="hidden" alt=""><div id="scrub-time"></div><div id="scrub-ch"></div></div>
+        <div class="bar"><div class="bar-fill" id="bar-fill"></div><div id="bar-marks"></div><div id="bar-scrub" class="hidden"></div><div class="bar-knob" id="bar-knob"></div></div>
+      </div>
+      <div class="times"><span id="t-cur">0:00</span><span id="t-state"></span><span id="t-dur">0:00</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- A question on top of the page -->
+<div id="ask" class="ask hidden"><div class="ask-box"><div id="ask-p"></div><b id="ask-t"></b><p id="ask-x"></p><div id="ask-b"></div></div></div>
+
+<div id="toast"></div>
+<div id="night" class="hidden"><b></b><span>Press any button to keep it on.</span></div>
+
+<script src="js/names.js"></script>
+<script src="js/webdav.js"></script>
+<script src="js/meta.js"></script>
+<script src="js/tv.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/key.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
