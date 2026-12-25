@@ -389,7 +389,8 @@
     $('#ask-b').innerHTML = choices.map(function (c, i) { return '<button class="f' + (c.del ? ' del' : '') + '" data-c="' + i + '">' + esc(c.title) + (c.sub ? '<small>' + esc(c.sub) + '</small>' : '') + '</button>'; }).join('');
     $('#ask-b').onclick = function (e) { var b = e.target.closest('.f'); if (b) choices[+b.getAttribute('data-c')].go(); };
     $('#ask').classList.remove('hidden');
-    focusEl($('#ask-b').lastElementChild, true);
+    var first = choices.map(function (c) { return !!c.first; }).indexOf(true);
+    focusEl(first < 0 ? $('#ask-b').lastElementChild : $('#ask-b').children[first], true);
   }
   function closeQuestion(fid) {                                // fid: where to go instead of back to where you were
     var was = asking; if (!was) return;
@@ -521,7 +522,7 @@
     else if (current === 'detail' && s) scrollTo_(s, 'scrollLeft', s.scrollLeft + step * 2, true);
   }, { passive: false });
 
-  var KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, OK: 13, BACK: 461, ESC: 27, BKSP: 8, PLAY: 415, PAUSE: 19, FF: 417, RW: 412, STOP: 413, RED: 403, YELLOW: 405, BLUE: 406, INFO: 457, CHUP: 33, CHDOWN: 34 };
+  var KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, OK: 13, BACK: 461, ESC: 27, BKSP: 8, PLAY: 415, PAUSE: 19, FF: 417, RW: 412, STOP: 413, RED: 403, YELLOW: 405, BLUE: 406, INFO: 457, CHUP: 33, CHDOWN: 34, MENU: 93 };
 
   document.addEventListener('keydown', function (e) {
     var k = e.keyCode, a = document.activeElement, typing = editing();
@@ -532,6 +533,7 @@
     if (current === 'player') { playerKey(e); return; }
     if (asking && (k === KEY.BACK || k === KEY.ESC || k === KEY.BKSP)) { e.preventDefault(); closeQuestion(); return; }
     if ((k === KEY.YELLOW || k === KEY.RED) && a && a.getAttribute && a.getAttribute('data-url')) { (k === KEY.RED ? askDelete : toggleWatched)(a.getAttribute('data-url')); return; }
+    if (k === KEY.MENU && a && a.getAttribute && a.getAttribute('data-url') && !asking) { e.preventDefault(); episodeMenu(a.getAttribute('data-url')); return; }
     if (typing && (k === KEY.BACK || k === KEY.ESC)) { e.preventDefault(); a.readOnly = true; return; }                        // first leave the field, then the page
     if (k === KEY.BACK || k === KEY.ESC || (k === KEY.BKSP && !typing)) { e.preventDefault(); back(); return; }
     if (typing && (k === KEY.LEFT || k === KEY.RIGHT)) return;
@@ -883,17 +885,19 @@
   var cardsOut = '', cardTimer = null;
   function publish(ms) { clearTimeout(cardTimer); cardTimer = setTimeout(sendCards, ms); }
   function sendCards() {
-    if (!window.PalmServiceBridge || !lib.items.length) return;
+    if (!(window.PalmServiceBridge || TV.google) || !lib.items.length) return;
+    var more = [];
     var part = function (type, id, title, note, pic) {
       var im = { url: pic, width: pic ? 300 : 0, height: pic ? 169 : 0, bgColor: '' };
       return { type: type, contentId: id, titleText: title, category: note, image: im, image_4k: im, promotionId: '', onClick: { targetAppId: TV.APP, contentId: id, launchParam: id ? { contentTarget: id } : null } };
     };
     var list = continuing().slice(0, 12).map(function (it) {
       var m = Meta.get(it.id) || {}, n = it.kind === 'tv' ? nextEp(it) : null, e = n ? n.ep : it.versions[it.vi || 0], p = (!n || n.resume) && progress[e.file.url];
+      more.push({ id: it.id, title: dispTitle(it), note: m.overview || '', pic: (m.backdrop || m.poster || '').replace(/\/w\d+\//, '/w780/'), tv: !!n, s: n ? e.season : 0, e: n ? e.ep : 0, pos: p ? Math.round(p.pos) : 0, dur: p ? Math.round(p.dur) : 0, at: lastAt(it) });
       return part('content', it.id, dispTitle(it), [n ? epNo(e, true) : '', p ? Math.max(1, Math.round((p.dur - p.pos) / 60)) + ' min left' : ''].filter(Boolean).join(' · ') || 'Continue', (m.backdrop || m.poster || '').replace(/\/w\d+\//, '/w300/'));
-    }), sig = JSON.stringify(list);
+    }), sig = JSON.stringify(TV.google ? more : list);
     if (sig === cardsOut) return;
-    TV.cards([part('title', '', 'Lantern', '', '')].concat(list)).then(function () { cardsOut = sig; }, noop);
+    TV.cards([part('title', '', 'Lantern', '', '')].concat(list), more).then(function () { cardsOut = sig; }, noop);
   }
   /* Lantern was opened with one of those cards: go on with that title right away. */
   var wanted = '';
@@ -1093,6 +1097,15 @@
     var it = findItem(detailId);
     setWatched([url], !watched[url]);
     if (it && current === 'detail') renderDetail(it, focusedFid());
+  }
+
+  /* The same two things for a remote without coloured buttons: OK held down (Google TV), or the Menu key of a keyboard. */
+  function episodeMenu(url) {
+    var it = findItem(detailId), e = it && epByUrl(it, url), nm = e && Meta.seasonNow((Meta.get(it.id) || {}).tmdb, e.season).filter(function (x) { return x.n === e.ep; })[0]; if (!e || current !== 'detail') return;
+    question(epNo(e, true, true) + (nm && nm.name ? ' — ' + nm.name : ''), '', [
+      { title: watched[url] ? 'Mark unwatched' : 'Mark watched', first: true, go: function () { closeQuestion(); toggleWatched(url); } },
+      { title: 'Delete…', del: true, go: function () { closeQuestion(); askDelete(url); } },
+      { title: 'Close', go: function () { closeQuestion(); } }]);
   }
 
   /* ---------- deleting files ---------- */
@@ -1591,7 +1604,7 @@
     return k ? { intro: k[1] ? { start: k[0], end: k[1] } : null, credits: k[2] ? { start: k[2], end: k[3] } : null } : null;
   }
   function pollSegments() {
-    var whom = function () { return macUp ? tcBase() : TV.can() ? TV.HELPER : ''; };          // the Mac checks the times it is told against the film; the TV's own can only pass on the sure ones
+    var whom = function () { return macUp ? tcBase() : TV.can('skips') ? TV.HELPER : ''; };          // the Mac checks the times it is told against the film; the TV's own can only pass on the sure ones
     if (!curFile || !loaded || segsFor === curFile || chapterSkips()) return;
     if (knownFor !== curFile) { knownFor = curFile; known = knownSkips(curFile.url); if (known) detected = detected || known; }
     if (!whom() || (known && !(macUp && tcBase()))) return;
@@ -1772,7 +1785,7 @@
   /* The Mac may be asleep. Only the TV's own system can send the packet that wakes it, so this needs the Homebrew Channel. */
   var waking = null, wokenAt = 0;
   function asleep(since) { return Date.now() - since > 1000; }              // a Mac that is awake but has no helper running turns the TV away at once; a sleeping one doesn't answer at all
-  function canWake() { return waking || (TV.can() && store.get('wake', '') && Date.now() - wokenAt > 6e5); }
+  function canWake() { return waking || (TV.can('wake') && store.get('wake', '') && Date.now() - wokenAt > 6e5); }
   function wakeMac() {                                       // -> is it there now? Looks for 20 seconds; a Mac that is switched off is left alone for ten minutes after that
     if (!canWake()) return Promise.resolve(false);
     if (waking) return waking;
@@ -1897,16 +1910,18 @@
     if (same.length) { audioPicked = true; return info.audio.indexOf(same[0]); }
     return info.english != null ? info.english : -1;
   }
-  function setSrc(url) {
+  function setSrc(url, at) {
     loaded = false; bornAt = Date.now();
+    if (video.hint) video.hint({ at: at || 0, track: transcoding ? 0 : Math.max(0, audioWish), fps: curInfo && curInfo.video && curInfo.video.fps || 0, plain: dtsMode() === 'convert',        // Google TV: its player begins right there
+      title: $('#osd-title').textContent, sub: $('#osd-sub').textContent, pic: ((qItem && Meta.get(qItem.id) || {}).poster || '') });
     video.src = url;
     var p = video.play(); if (p && p.catch) p.catch(noop);
   }
   /* The film comes through the TV's own helper. That reads ahead into memory, so a short break in the connection goes unnoticed. */
   var tvUp = false, through = false, noAhead = false, held = 0;      // is that helper there? is it in use? did that go wrong with this film? how many seconds it has
   function direct(url) {
-    transcoding = false; tOffset = held = 0; through = tvUp && !noAhead && store.get('ahead', true);
-    setSrc(through ? TV.HELPER + '/ahead?src=' + srcOf(curFile) : url || WebDAV.streamUrl(curFile.url));
+    transcoding = false; tOffset = held = 0; through = tvUp && !TV.google && !noAhead && store.get('ahead', true);
+    setSrc(through ? TV.HELPER + '/ahead?src=' + srcOf(curFile) : url || WebDAV.streamUrl(curFile.url), startAt);
   }
 
   /* Through the helper: the picture untouched, the sound converted, or just the right track picked out. */
@@ -1927,14 +1942,14 @@
     if (c === 'gone') { problem('This file is gone', 'It is no longer on the server. Your library is being updated.'); autoScan(0); }
     else if (c === 'login') problem('The server refused the login', 'Check the username and password in the settings.', again);
     else if (c === 'network' || c === 'server') problem(c === 'network' ? 'The server can’t be reached' : 'The server isn’t handing out this file', j.error + '.', again);
-    else if (!j) problem(able('sound') === TV.HELPER ? 'The TV’s helper isn’t answering' : 'The Mac isn’t answering', able('sound') === TV.HELPER ? 'It has to convert the sound of this file.' : 'It has to convert the sound of this file. It may be asleep or switched off.', again);
+    else if (!j) problem(able('sound') === TV.HELPER ? 'The TV’s helper isn’t answering' : !tcBase() ? 'The TV can’t play the sound of this file' : 'The Mac isn’t answering', able('sound') === TV.HELPER ? 'It has to convert the sound of this file.' : !tcBase() ? 'Lantern’s helper on a Mac or PC could convert it (see the settings).' : 'It has to convert the sound of this file. It may be asleep or switched off.', again);
     else if (c === 'ffmpeg') problem('This can’t be played', 'The file may be damaged, or still being uploaded (' + String(j.error).trim().split('\n').pop().split(': ').pop() + ').', again);
     else problem('This can’t be played', String(j.error).slice(0, 220) + '.', again);
   }
   function cannotPlay() {
     var v = curInfo && curInfo.video, a = currentAudio(), c = video.error ? video.error.code : 0;
-    problem('This can’t be played', !macUp && !tvUp && (store.get('cfg', {}) || {}).user ? 'A TV can’t log in to a server while it plays something. The helper does that: on this TV if it is rooted, or on a computer. Without one the server has to hand out its files without a login.'
-      : !macUp ? 'The TV can’t play this file by itself, and the helper on your Mac ' + (tcBase() ? 'isn’t answering.' : 'isn’t set up (see the settings).')
+    problem('This can’t be played', !TV.google && !macUp && !tvUp && (store.get('cfg', {}) || {}).user ? 'A TV can’t log in to a server while it plays something. The helper does that: on this TV if it is rooted, or on a computer. Without one the server has to hand out its files without a login.'
+      : !TV.google && !macUp ? 'The TV can’t play this file by itself, and the helper on your Mac ' + (tcBase() ? 'isn’t answering.' : 'isn’t set up (see the settings).')
       : 'The TV doesn’t accept this file' + (v ? ' (' + vcodecLabel(v) + (a ? ', ' + acodecName(a) : '') + ')' : '') + '.' + (c ? ' Error ' + c + '.' : ''), function () { triedHelper = false; openFile(startAt, true); });
   }
   function reconnect() {                                     // the connection broke off: carry on from the same spot
@@ -2032,7 +2047,7 @@
       if (t && t.length > w) { for (var j = 0; j < t.length; j++) t[j].enabled = (j === w); }
       else if (able('sound')) { convert(startAt); return; }                                // this TV can't switch tracks itself: let the helper pick it out
     }
-    pollSegments(); applyPicture(); loadCast(); if (!sonos && TV.can()) askSonos();
+    pollSegments(); applyPicture(); loadCast(); if (!sonos && TV.can('sonos')) askSonos();
     if (panel.open) renderPanel();
     renderInfo(); tick();
   });
@@ -2042,9 +2057,9 @@
        So the first remedy is always a new link; only if it stops at the same place again does the file go through the helper. */
     var net = video.error && video.error.code === 2, again;
     if (through) noAhead = true;                                                               // the next attempt goes straight to the server
-    if (loaded) startAt = lastPos;                                                             // it may have jumped since it started
+    if (loaded) startAt = lastPos = TV.google && video.seeking ? pos() : lastPos;              // it may have jumped since it started
     again = errAt >= 0 && Math.abs(startAt - errAt) < 15; errAt = startAt;
-    if (!again || (loaded && (net || transcoding || triedHelper || !macUp))) reconnect(); else failed();
+    if (!again || (loaded && (net || (!TV.google && (transcoding || triedHelper || !macUp))))) reconnect(); else failed();      // on Google TV 3 and 4 do mean the file
   });
   video.addEventListener('ended', function () {
     if (!curFile || !loaded) return;
@@ -2058,7 +2073,7 @@
   var DTS_MODES = { auto: 'Auto', direct: 'Direct', convert: 'Convert' }, HD_AUDIO = /^(dts|truehd|mlp)$/;
   var tvPlays = { dts: false, truehd: false };
   function dtsMode() { var m = store.get('dtsMode', 'auto'); return DTS_MODES[m] ? m : 'auto'; }
-  function canPlayA(codec) { return SUPPORTED_A.indexOf(codec) >= 0 || (HD_AUDIO.test(codec) && tvPlays[codec === 'dts' ? 'dts' : 'truehd']); }
+  function canPlayA(codec) { return TV.takes ? TV.takes(codec) : SUPPORTED_A.indexOf(codec) >= 0 || (HD_AUDIO.test(codec) && tvPlays[codec === 'dts' ? 'dts' : 'truehd']); }
   /* Only a file with such a sound has to wait for the TV's answer. */
   function checkTvAudio(list, cb) {
     var m = dtsMode();
@@ -2451,13 +2466,13 @@
       row('Delay', !fit ? 'OK for none' : !sub.fitOn ? 'OK to fit them to the sound' : (sub.fit.rate === 1 ? 'Moved by ' + fmtDelay(sub.fit.shift) : 'Speed changed') + ' to fit the sound · OK to undo', fmtDelay(subDelay),
         function (d) { if (!d && fit) { useFit(sub, !sub.fitOn); return; } if (!d) subDelay = 0; adjustDelay(d * 0.5); })];
   }
-  function panelTabs() { return ['Audio', 'Subtitles'].concat(chapters().length ? ['Chapters'] : [], cast.length ? ['Cast'] : [], TV.can() ? ['TV'] : [], ['More']); }
+  function panelTabs() { return ['Audio', 'Subtitles'].concat(chapters().length ? ['Chapters'] : [], cast.length ? ['Cast'] : [], TV.can('picture') ? ['TV'] : [], ['More']); }
   function panelRows() { return { Audio: audioRows, Subtitles: subRows, Chapters: chapterRows, Cast: castRows, TV: tvRows, More: moreRows }[panel.tab](); }
   function moreRows() {
     return [{ kind: 'action', title: 'What did they say?', sub: 'Ten seconds back, with subtitles for that bit (blue button)', go: function () { closePanel(); whatSaid(); } }]
       .concat(qItem && qItem.kind === 'tv' ? [{ kind: 'delay', title: 'Skip intros by itself', sub: 'In this show · OK to switch', value: autoOn() ? 'On' : 'Off', go: function () { setAuto(!autoOn()); renderPanel(); } }] : [])
       .concat({ kind: 'delay', title: 'Turn the TV off', sub: 'OK for never', value: '◀  ' + sleepText() + '  ▶', adjust: stepSleep })
-      .concat(tvUp ? [{ kind: 'delay', title: 'Read ahead', sub: 'Bridges short breaks in the connection · from the next film on', value: store.get('ahead', true) ? 'On' : 'Off', go: function () { store.set('ahead', !store.get('ahead', true)); renderPanel(); } }] : []);
+      .concat(tvUp && !TV.google ? [{ kind: 'delay', title: 'Read ahead', sub: 'Bridges short breaks in the connection · from the next film on', value: store.get('ahead', true) ? 'On' : 'Off', go: function () { store.set('ahead', !store.get('ahead', true)); renderPanel(); } }] : []);
   }
   function chapterRows() {
     var cur = chapterAt(pos());
@@ -2601,7 +2616,7 @@
   var pic = null, picTimer = null;                           // pic: what the TV said last, see TV.picture()
   function picWish() { return (qItem && store.get('picture', {})[qItem.id]) || {}; }
   function askPicture() {
-    if (!TV.can()) return Promise.resolve();
+    if (!TV.can('picture')) return Promise.resolve();
     TV.output().then(function () { tvTab(noop); });
     return TV.picture().then(function (p) { tvTab(function () { pic = p; }); }, function () { pic = null; });
   }
@@ -2637,7 +2652,7 @@
   /* A Sonos soundbar has two switches the TV knows nothing about. The Mac's helper can reach it, or else the TV's own. sonos: what it is set to, null without one.
      Night Sound can also come on by itself; the helpers see to that. The hour is remembered here, so that both have the same one. */
   var sonos = null, sonosAt = '', NIGHTS = [0, 20, 21, 22, 23, 24];
-  function sonosBases() { return [macUp && tcBase() ? tcBase() : '', tvUp || TV.can() ? TV.HELPER : ''].filter(Boolean); }
+  function sonosBases() { return [macUp && tcBase() ? tcBase() : '', tvUp || TV.can('sonos') ? TV.HELPER : ''].filter(Boolean); }
   function sonosAsk(base, change) { return json(base + '/sonos', change ? { method: 'POST', body: JSON.stringify(change) } : null, 15000); }
   function askSonos(change) {
     var bases = sonosBases(), from = store.get('nightFrom', 0), got = null, by = '';
@@ -2781,6 +2796,7 @@
         }
       }
     } else { L += ir('Decoding', dec); L += '<div class="ic-b">Start the helper for codec details</div>'; }
+    if (video.facts) L += ir('Decoder', video.facts.video);                                   // Google TV
     if (a) {
       R += ir('Codec', acodecName(a));
       R += ir('Channels', chanLabel(a.channels));
@@ -2789,6 +2805,7 @@
       R += ir('Track', trackName(a));
       R += ir('Output', TV.outputName());
       if (transcoding && tcMode === 'eac3') R += '<div class="ic-b ic-conv">→ Dolby Digital Plus ' + chanLabel(Math.min(a.channels, 6)) + ' · ' + (a.channels > 2 ? '1 Mbps' : '384 kbps') + '</div>';
+      if (video.facts) R += ir('Decoder', video.facts.audio) + ir('Goes out as', video.facts.out);
       if (curInfo && curInfo.audio) R += ir('Tracks', curInfo.audio.length + ' audio · ' + (curInfo.subs || []).length + ' subtitle' + ((curInfo.subs || []).length === 1 ? '' : 's'));
     }
     R += '<div class="ic-h">Source</div>';
@@ -2911,7 +2928,7 @@
      Everything it has, and where: too much of it was only found by chance. Only what works on this TV. OK goes there, or says how to get there. */
   var guide = [];
   function guideRows() {                                       // [name, what it does, where, a function that goes there or a sentence that says how, false: not here]
-    var tv = TV.can(), mac = tcBase(), on = function (id) { return !$(id).classList.contains('hidden'); };
+    var tv = TV.can('picture'), mac = tcBase(), on = function (id) { return !$(id).classList.contains('hidden'); };
     var up = function (tab) { return 'While something is playing: press ▲' + (tab === 'Audio' ? '.' : ', then ▶ until “' + tab + '” is lit.'); }, page = function (b) { return 'Open a film or show. The button is called “' + b + '”.'; };
     var home = function (f) { return function () { for (var i = 0; i < 6 && current !== 'home'; i++) back(); var b = $('.tab[data-filter="' + f + '"]'); focusEl(b, true); b.click(); }; };
     var setting = function (id, go) { return function () { back(); focusEl($(id), true); go(); }; };
@@ -2942,7 +2959,7 @@
       ['Foreign lines', 'Translated even while subtitles are off, if the file has that', '▲ Subtitles', up('Subtitles')],
       ['Picture mode', 'For this film or show only; afterwards the TV is as it was', '▲ TV', up('TV'), tv],
       ['Sound output, screen off', 'TV speakers or soundbar; no picture, for music', '▲ TV', up('TV'), tv],
-      ['Turn the TV off', 'After this episode, or after a set time', '▲ More', up('More'), tv],
+      ['Turn the TV off', 'After this episode, or after a set time', '▲ More', up('More'), tv || !!TV.google],
       ['What kind of file is it?', 'Codecs, HDR or Dolby Vision, bit rates', '▼', 'While something is playing: press ▼.'],
       ['With a phone or computer'],
       ['Your phone as a remote', 'Search, start, pause, and type into any field here with the phone’s keyboard', '', setting('#btn-remote', openRemote), on('#btn-remote')],

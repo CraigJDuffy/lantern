@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Lantern" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/splash</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:colorBackground">@color/night</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+        <item name="android:windowSplashScreenBackground">@color/night</item>
+    </style>
+</resources>

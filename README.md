@@ -61,21 +61,23 @@ Lantern then appears in the list, and updates do as well.
 
 **Any other way** (webOS Dev Manager, Developer Mode, SSH): [docs/INSTALL.md](docs/INSTALL.md).
 
+**A TV with Google TV:** there is a version of its own for it, which needs neither root nor a computer for playing: [docs/GOOGLETV.md](docs/GOOGLETV.md).
+
 Open Lantern, enter the address of your WebDAV folder, your login and the TMDB key, and choose *Save & Scan*.
 
 ## Read on
 
-[Install](docs/INSTALL.md) · [Server](docs/SERVER.md) · [Using Lantern](docs/GUIDE.md) · [The helper](docs/HELPER.md) · [When something doesn't work](docs/TROUBLESHOOTING.md) · [Privacy and security](docs/PRIVACY.md) · [Changes](CHANGELOG.md)
+[Install](docs/INSTALL.md) · [Google TV](docs/GOOGLETV.md) · [Server](docs/SERVER.md) · [Using Lantern](docs/GUIDE.md) · [The helper](docs/HELPER.md) · [When something doesn't work](docs/TROUBLESHOOTING.md) · [Privacy and security](docs/PRIVACY.md) · [Changes](CHANGELOG.md)
 
 ## How it was made
 
 Lantern was written by Claude, Anthropic's AI model, for one person who said what it should do, tried it on their own TV and sent it back until it was right. Nobody has reviewed the code line by line. If you find a mistake, please open an issue; corrections are welcome.
 
-What is in here: the TV app (`index.html`, `js/`, `css/`), the helper (`transcoder/`), a watcher that converts files on put.io ahead of time (`putio-sync/`), and tests (`tests/`). `./build.sh` makes the package with nothing but Python 3.
+What is in here: the TV app (`index.html`, `js/`, `css/`), what is different on Google TV (`googletv/`), the helper (`transcoder/`), a watcher that converts files on put.io ahead of time (`putio-sync/`), and tests (`tests/`). `./build.sh` makes the package with nothing but Python 3.
 
 ## Licence and credits
 
-Lantern is free software under the [MIT licence](LICENSE).
+Lantern is free software under the [MIT licence](LICENSE). The finished app for Google TV contains parts of others, and is as a whole under the [GPL 3.0](googletv/licences/README.md).
 
 This product uses the TMDB API but is not endorsed or certified by TMDB. Times of intros and credits come from [TheIntroDB](https://theintrodb.org), subtitles from [SubDL](https://subdl.com).
 

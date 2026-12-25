@@ -165,9 +165,11 @@ class Control(Page):
 
     def do_GET(self):
         if self.path == '/icon.png':
-            try:
-                with open(os.path.join(HERE, '..', 'lantern-icon-large.png'), 'rb') as f: return self.out(200, f.read(), 'image/png')
-            except OSError: return self.out(404, '')
+            for d in ('..', '.'):                                    # next to this folder, or, in the app for Google TV, in it
+                try:
+                    with open(os.path.join(HERE, d, 'lantern-icon-large.png'), 'rb') as f: return self.out(200, f.read(), 'image/png')
+                except OSError: pass
+            return self.out(404, '')
         r, what, n = self.remote()
         if not r: return
         if what in ('', '/'):

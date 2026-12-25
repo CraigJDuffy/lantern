@@ -20,6 +20,8 @@ Your settings are kept in the storage of the app, the password included, and not
 
 On a rooted TV Lantern asks the Homebrew Channel to run commands with root rights: to start its helper, to read and set the picture mode and the sound output, to turn the screen or the TV off, and to wake your computer. They are all in [`js/tv.js`](../js/tv.js). The helper itself gives up these rights when it starts.
 
+On Google TV the settings are in the app's own storage, which other apps can't read and which is left out of Google's backup. The helper is part of the app there, ends with it, and answers only at an address with a long random word in it that is new at every start.
+
 ## In your network
 
 The helper on the TV can only be reached from the TV, with two exceptions. After *Settings → Fill in by phone…* it shows a page to your home network on port 8767, for ten minutes at most, or until the form was sent. The page wants four digits that are on the TV's screen, closes after ten wrong ones, and never shows a password or key that is already stored. Like most things at home it isn't encrypted, so leave it alone in a network that you share with strangers.

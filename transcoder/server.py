@@ -18,6 +18,7 @@ from urllib.parse import urlparse, urljoin, quote, unquote, parse_qs
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
 ON_TV = '--tv' in sys.argv
 if ON_TV: import light, phone
+DOOR = os.environ.get('LANTERN_DOOR', '')      # it runs inside Lantern's app for Google TV, see googletv/python/start.py: every address begins with this word, which only the app knows
 ROOT = os.environ.get('LANTERN_TMP') or os.path.join(tempfile.gettempdir(), 'lantern-work')
 SESSIONS = {}        # id -> {proc, dir, info, client, seen}
 MIME = {'.m3u8': 'application/vnd.apple.mpegurl', '.m4s': 'video/iso.segment', '.mp4': 'video/mp4', '.ts': 'video/mp2t'}
@@ -2673,10 +2674,10 @@ def sweep():
 def _sweep(now):
     a = AHEAD['film']
     if a and not a.open and now - a.left > 60: a.close(); AHEAD.update(key=None, film=None)      # nobody is watching this any more
-    if ON_TV and ((now - LAST['asked'] > 1800 and not AHEAD['film']) or _my_file() != BORN):
+    if ON_TV and not DOOR and ((now - LAST['asked'] > 1800 and not AHEAD['film']) or _my_file() != BORN):
         log('nobody has asked for anything for half an hour' if _my_file() == BORN else 'Lantern has been updated or removed')
         os.kill(os.getpid(), signal.SIGTERM); return
-    if not os.path.exists(os.__file__) and not SESSIONS and SEG_STATE['current'] is None:
+    if not DOOR and not os.path.exists(os.__file__) and not SESSIONS and SEG_STATE['current'] is None:
         log('this Python has been removed or replaced; starting again with the current one')
         os.kill(os.getpid(), signal.SIGTERM); return            # launchd starts it again, see start-python.sh
     for sid, s in list(SESSIONS.items()):
@@ -2737,7 +2738,7 @@ def can():
 
 def _can():
     def look():
-        if _no_hands(): return []
+        if DOOR or _no_hands(): return []
         whole = [os.path.isfile(os.path.join(MODELS, n)) and os.path.getsize(os.path.join(MODELS, n)) == size for n, size in (('face_detection_yunet_2022mar.onnx', 345478), ('face_recognition_sface_2021dec.onnx', 38696353))]
         return ['pictures', 'sound'] + (['names'] if all(whole) else [])
     CANDO['list'] = look()
@@ -2833,6 +2834,9 @@ class H(BaseHTTPRequestHandler):
         self.send_response(code); self._cors(); self.send_header('Content-Length', '0'); self.end_headers()
 
     def _guard(self, handler):
+        if DOOR:
+            if not self.path.startswith('/%s/' % DOOR): return self._nothing(404)
+            self.path = self.path[len(DOOR) + 1:]
         u = urlparse(self.path)
         try:
             if not self._welcome():
@@ -3154,19 +3158,22 @@ def listen():
             time.sleep(wait)
 
 
-if __name__ == '__main__':
+def main():
     if not ON_TV and not shutil.which('ffmpeg'):
         sys.exit('ffmpeg not found. Install it first (macOS: brew install ffmpeg).')
     server = listen()                                              # first of all: if another copy is running, leave its files alone
-    if ON_TV: settle_in()
-    for d in (ROOT, THUMBS):
+    if ON_TV and not DOOR: settle_in()
+    for d in (CONF_DIR, ROOT, THUMBS):
         os.makedirs(d, exist_ok=True)
     for n in os.listdir(ROOT):                                     # leftovers from a previous run
         p = os.path.join(ROOT, n)
         shutil.rmtree(p, ignore_errors=True) if os.path.isdir(p) else os.remove(p)
     atexit.register(quit_children)
-    signal.signal(signal.SIGTERM, leave)
+    if not DOOR: signal.signal(signal.SIGTERM, leave)             # there the app sees to that
     for job in (sweep, sonos_loop) if ON_TV else (seg_worker, cleanup_loop, sweep, awake_loop, ready_loop, health_loop, sonos_loop):
         threading.Thread(target=job, daemon=True).start()
     log('Lantern helper %s listening on port %d (Python %s)' % (VERSION, PORT, sys.version.split()[0]))
     server.serve_forever()
+
+
+if __name__ == '__main__': main()

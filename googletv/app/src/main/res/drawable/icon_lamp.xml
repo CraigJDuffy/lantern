@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- art/icon.svg: its 300 units are the part in the middle that is always seen -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="450" android:viewportHeight="450">
+    <path android:pathData="M169,199L450,76V374L169,251Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="169" android:startY="0" android:endX="400" android:endY="0" android:startColor="#ffe2a0" android:endColor="#1affbf4d" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M165,225m-84,0a84,84 0,1 1,168 0a84,84 0,1 1,-168 0">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="165" android:centerY="225" android:gradientRadius="84"><item android:offset="0.4" android:color="#bfffd37a" /><item android:offset="1" android:color="#00ffd37a" /></gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#ffc34f" android:pathData="M165,225m-39,0a39,39 0,1 1,78 0a39,39 0,1 1,-78 0" />
+    <path android:fillColor="#fffaea" android:pathData="M165,225m-19,0a19,19 0,1 1,38 0a19,19 0,1 1,-38 0" />
+</vector>

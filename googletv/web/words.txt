@@ -1,0 +1,45 @@
+What is called otherwise, or left out, in the version for Google TV. "@ file", then "- as it is there" and "+ as it is here".
+
+Its remotes seldom have coloured buttons or CH▲ and CH▼, but OK can be held down.
+@ index.html
+- <i class="blue"></i> What did they say?
++ Hold OK: What did they say?
+- <meta name="viewport" content="width=device-width, initial-scale=1">
++ <meta name="viewport" content="width=1920">
+- but is not endorsed or certified by TMDB.
++ but is not endorsed or certified by TMDB. Inside are FFmpeg (GPL 3.0), Media3, Python and others; licences and source are on Lantern’s page on GitHub.
+@ js/app.js
+- On an episode: Yellow button marks it watched or unwatched &nbsp;·&nbsp; Red button deletes it
++ Hold OK on an episode to mark it watched or unwatched, or to delete it
+- with subtitles for that bit (blue button)
++ with subtitles for that bit (or hold OK)
+- 'Yellow button', 'Open a film or show, go to the episode, and press the yellow button.'
++ 'Hold OK', 'Open a show, go to the episode, and hold OK. Films have a button for it on their page.'
+- 'Red button', 'Open a film or show, go to the episode, and press the red button.'
++ 'Hold OK', 'Open a show, go to the episode, and hold OK. Films have a button for it on their page.'
+- 'Blue button', 'While something is playing: press the blue button.'
++ 'Hold OK', 'While something is playing: hold OK for a moment.'
+- 'CH▲ and CH▼ go to the next and to the previous one'
++ 'Goes straight to one of them'
+
+An app can't switch a Google TV off. Lantern stops and goes away, and the TV does the rest as it always does.
+- 'TV off ' + (sleep.at
++ 'Stops ' + (sleep.at
+- title: 'Turn the TV off', sub: 'OK for never'
++ title: 'Stop playing', sub: 'The TV then goes to sleep by itself · OK for never'
+- toast('The TV stays on.', 3000)
++ toast('Lantern goes on.', 3000)
+- 'The TV turns off in ' + left
++ 'Lantern stops in ' + left
+- ['Turn the TV off', 'After this episode, or after a set time'
++ ['Sleep timer', 'Stops after this episode, or after a set time'
+
+Nor are there apps like DTS Enabler. The sound goes to the TV or the receiver as it is, if that can take it. What it can't, Lantern decodes.
+- { auto: 'Auto', direct: 'Direct', convert: 'Convert' }
++ { auto: 'Passed on', convert: 'Decoded here' }
+- 'DTS / TrueHD: ' + DTS_MODES
++ 'Surround sound: ' + DTS_MODES
+- auto: 'The TV plays them itself when DTS Enabler is on. A soundbar or receiver gets Dolby 5.1 from the helper, unless DTS Enabler sends it DTS or 5.1 PCM.',
++ auto: 'Dolby and DTS go to the TV, soundbar or receiver as they are, if it says that it can take them. Lantern decodes the rest.',
+- convert: 'The helper always converts DTS and TrueHD to Dolby Digital Plus.' }
++ convert: 'Lantern always decodes the sound by itself. For a soundbar or receiver that stays silent with some films. No Dolby Atmos.' }
