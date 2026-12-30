@@ -14,7 +14,7 @@ var TV = (function () {
     });
   }
   function start() {
-    var end = Date.now() + 25000;
+    var end = Date.now() + 60000;
     N.helper();
     return new Promise(function (yes, not) {
       (function look() { up().then(yes, function (e) { if (Date.now() > end) not(e); else setTimeout(look, 250); }); })();
@@ -33,7 +33,8 @@ var TV = (function () {
   function output() { return Promise.resolve(facts().out); }
   function outputName(v) { return v === 'tv_speaker' ? 'TV speakers' : facts().name; }
   function factsText() {
-    var f = facts(); return 'This TV: ' + (f.picture.join(', ') || 'SDR') + (f.sound.length ? ' · passes on ' + f.sound.join(', ') : '');
+    var f = facts(); return 'This TV: ' + (f.picture.join(', ') || 'SDR') + (f.sound.length ? ' · passes on ' + f.sound.join(', ') : '')
+      + (f.box && !f.rate ? ' · Films judder less with “Match content frame rate: Non-seamless”, in this box’s settings under Display & Sound' : '');
   }
 
   /* Android's player takes nearly every sound. What the TV or the receiver can't decode, Lantern decodes itself. */
@@ -45,12 +46,18 @@ var TV = (function () {
   function cards(list, more) { N.cards(JSON.stringify(more || [])); return Promise.resolve(); }
   function wake(mac) { mac = String(mac).replace(/[^0-9a-f]/gi, ''); return mac.length === 12 && N.wake(mac) ? Promise.resolve() : Promise.reject(new Error('not sent')); }
 
+  /* A box doesn't notice when somebody switches the TV off. It would go on with one episode after the other, all night long, and tick them off. So after three hours without a button Lantern asks first (see words.txt).
+     since: when somebody last chose something to play, which may have been on the phone */
+  var touched = Date.now();
+  document.addEventListener('keydown', function () { touched = Date.now(); }, true);
+  function alone(since) { return !!facts().box && Date.now() - Math.max(touched, since || 0) > 3 * 36e5; }
+
   window.webOS = { platformBack: function () { N.leave(); } };
   window.PalmSystem = { launchParams: N.wanted() };                    // opened with a card on the home screen? See launched() in app.js
 
   return { google: true, HELPER: HELPER, helper: helper, helperText: helperText, addressOf: function () { return Promise.resolve(''); }, ready: function () { return Promise.resolve(false); }, can: function (what) { return /^(skips|wake|sonos)$/.test(what); },
     output: output, setOutput: no, outputName: outputName, enabler: function () { return Promise.resolve(null); }, known: function () { return null; }, enablerText: factsText, takes: takes,
-    sound: function () { return Promise.resolve({ dts: true, truehd: true }); }, picture: no, setPicture: no, pictureName: String, rangeName: String, trailer: trailer, screenOff: no, powerOff: powerOff, cards: cards, APP: '', wake: wake };
+    sound: function () { return Promise.resolve({ dts: true, truehd: true }); }, picture: no, setPicture: no, pictureName: String, rangeName: String, trailer: trailer, screenOff: no, powerOff: powerOff, cards: cards, APP: '', wake: wake, alone: alone };
 })();
 
 /* ---------- the film ----------
@@ -161,7 +168,7 @@ var TV = (function () {
   }
 
   /* While the player is on the screen the page is made of glass. */
-  var screen_ = document.getElementById('s-player'), glass = function () { document.documentElement.classList.toggle('film', !screen_.classList.contains('hidden')); };
+  var screen_ = document.getElementById('s-player'), glass = function () { var on = !screen_.classList.contains('hidden'); document.documentElement.classList.toggle('film', on); N.watching(on); };
   new MutationObserver(glass).observe(screen_, { attributes: true, attributeFilter: ['class'] }); glass();
 
   /* ---- the keyboard on the screen ---- */
@@ -201,11 +208,14 @@ var TV = (function () {
     var a = document.activeElement; return hidden('ask') && a && a.classList && a.classList.contains('epc') ? 93 : 0;
   }
   var wait = null;                                                     // OK is down, and it isn't clear yet how it is meant
+  /* A button that is held down says so twenty times a second. That is more than a small box can draw, and it would go on moving long after the button was let go: so what comes too early doesn't count. */
+  var busy = false;
+  function move(k, again) { if (again && busy) return; busy = true; press(k, again); requestAnimationFrame(function () { setTimeout(function () { busy = false; }, 0); }); }
   window.LanternKey = function (code, down, again) {
     var k = KEYS[code], h;
     if (code === 85 || code === 79) { if (down && !again) press(!hidden('s-player') && !paused ? 19 : 415); return; }           // one button for both
     if (!k) return;
-    if (k !== 13) { if (wait) { clearTimeout(wait); wait = null; } if (down) press(k, again); return; }
+    if (k !== 13) { if (wait) { clearTimeout(wait); wait = null; } if (down) move(k, again); return; }
     if (!down) { if (wait) { clearTimeout(wait); wait = null; press(13); } return; }
     if (again) return;
     h = held(); if (!h) { press(13); return; }

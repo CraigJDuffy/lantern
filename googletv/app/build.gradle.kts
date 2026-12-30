@@ -1,4 +1,6 @@
 import groovy.json.JsonSlurper
+import java.io.RandomAccessFile
+import java.security.MessageDigest
 import java.util.Properties
 
 plugins {
@@ -96,6 +98,20 @@ val pages = tasks.register<Pages>("pages") {
 androidComponents {
     onVariants { v ->
         v.sources.assets?.addGeneratedSourceDirectory(pages, Pages::out)
+    }
+}
+
+/* ---- one byte of FFmpeg ----
+   Its TrueHD decoder has a part of its own for processors in 32 bits, and that one runs on through the memory when a piece of the sound is damaged: Lantern would be gone in the middle of a film.
+   (See github.com/NuvioMedia/NuvioTV/pull/5124.) Boxes that can't pass TrueHD on, and run Android in 32 bits, would always need it. ff_mlpdsp_init_arm() chooses it if the processor knows ARMv5TE;
+   here that "if" becomes "never", and FFmpeg takes the part that every other processor uses. */
+val sha = { f: File -> MessageDigest.getInstance("SHA-256").digest(f.readBytes()).joinToString("") { "%02x".format(it) } }
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("NativeLibs") }.configureEach {
+    doLast {
+        outputs.files.asFileTree.matching { include("**/armeabi-v7a/libffmpegJNI.so") }.forEach { f ->
+            if (sha(f) == "96cad106422545e36ac26433d5152550ac943be2527786861ab2cc7845bb9d60") RandomAccessFile(f, "rw").use { it.seek(0xc343b); it.write(0xea) }       // beq -> b
+            if (sha(f) != "ca66d6cc8c401e31c78839202ad4dfb70e52e08957971e7b174b5fa6ffc33138") throw GradleException("this is another libffmpegJNI.so than the one that this change is for: look again whether it needs that")
+        }
     }
 }
 

@@ -43,3 +43,13 @@ Nor are there apps like DTS Enabler. The sound goes to the TV or the receiver as
 + auto: 'Dolby and DTS go to the TV, soundbar or receiver as they are, if it says that it can take them. Lantern decodes the rest.',
 - convert: 'The helper always converts DTS and TrueHD to Dolby Digital Plus.' }
 + convert: 'Lantern always decodes the sound by itself. For a soundbar or receiver that stays silent with some films. No Dolby Atmos.' }
+
+A box doesn't notice when the TV is switched off. After three hours without a button it asks before the next episode, see alone() in tv.js.
+- qIdx++; startFile(n, false);
++ if (!byHand && TV.alone(sat)) { var c = carry, l = queue, i = qIdx + 1, it = qItem, mix = mixed; sat = 0; back(); question('Still watching?', 'Nobody has pressed a button for three hours, and a box can’t tell whether the TV is still on.', [{ title: 'Play ' + epNo(n), first: true, go: function () { closeQuestion(); play(l, i, false, it, mix); carry = c; } }, { title: 'Not now', go: function () { closeQuestion(); } }]); return; } qIdx++; startFile(n, false);
+
+A film that is larger than the decoder can take, see tooLarge() in Film.kt. Trying it once more would change nothing.
+- var net = video.error && video.error.code === 2, again;
++ if (video.error && video.error.message === 'size') { cannotPlay(); return; } var net = video.error && video.error.code === 2, again;
+- (c ? ' Error ' + c + '.' : '')
++ (video.error && video.error.message === 'size' ? ' Its picture (' + video.videoWidth + '×' + video.videoHeight + ') is larger than the decoder in here can take.' : c ? ' Error ' + c + '.' : '')

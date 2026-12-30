@@ -74,8 +74,12 @@ class Main : Activity() {
         film = Film(this, screen) { news("film", it) }
         web.addJavascriptInterface(Page(this), "LanternTV")
         setContentView(object : FrameLayout(this) {
-            override fun dispatchKeyEventPreIme(e: KeyEvent): Boolean {         // before the keyboard gets it: Back closes that
-                if (Build.VERSION.SDK_INT < 30 && typing && keyboard && e.keyCode == KeyEvent.KEYCODE_BACK && e.action == KeyEvent.ACTION_UP) later.post { keyboardIs(false) }
+            /* Before the keyboard gets it. Unless that is on the screen, it has nothing to do with these buttons. Android would ask it all the same, and when it has just been closed, nobody answers:
+               a Chromecast with Google TV then waits for two and a half seconds. (github.com/NuvioMedia/NuvioTV/pull/5167) */
+            override fun dispatchKeyEventPreIme(e: KeyEvent): Boolean {
+                val k = e.keyCode; val up = if (Build.VERSION.SDK_INT >= 30) rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true else keyboard
+                if (!up && k in KEYS && !(typing && (k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT))) return this@Main.dispatchKeyEvent(e)
+                if (Build.VERSION.SDK_INT < 30 && typing && keyboard && k == KeyEvent.KEYCODE_BACK && e.action == KeyEvent.ACTION_UP) later.post { keyboardIs(false) }
                 return super.dispatchKeyEventPreIme(e)
             }
         }.apply { addView(screen, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT, Gravity.CENTER)); addView(web, MATCH_PARENT, MATCH_PARENT) })

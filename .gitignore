@@ -6,3 +6,4 @@ googletv/build/
 googletv/app/build/
 googletv/local.properties
 *.apk
+googletv/.kotlin/

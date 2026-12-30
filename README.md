@@ -61,7 +61,7 @@ Lantern then appears in the list, and updates do as well.
 
 **Any other way** (webOS Dev Manager, Developer Mode, SSH): [docs/INSTALL.md](docs/INSTALL.md).
 
-**A TV with Google TV:** there is a version of its own for it, which needs neither root nor a computer for playing: [docs/GOOGLETV.md](docs/GOOGLETV.md).
+**A TV with Google TV, or a Chromecast with Google TV:** there is a version of its own for them, which needs neither root nor a computer for playing: [docs/GOOGLETV.md](docs/GOOGLETV.md).
 
 Open Lantern, enter the address of your WebDAV folder, your login and the TMDB key, and choose *Save & Scan*.
 

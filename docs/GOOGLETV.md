@@ -1,40 +1,46 @@
 # Lantern for Google TV
 
-The same library, the same menus and the same history, as an app for TVs and boxes with Google TV or Android TV. It is a build of its own, with its own version number, made from [`googletv/`](../googletv/build.sh) in this repository. The version for LG doesn't change because of it.
+The same library, the same menus and the same history, as an app for TVs with Google TV or Android TV and for boxes such as the Chromecast with Google TV. It is a build of its own, with its own version number, made from [`googletv/`](../googletv/build.sh) in this repository. The version for LG doesn't change because of it.
 
-So far it has only run on Google's virtual TV, not on a real one. What that couldn't show is marked with ◦ below.
+So far it has only run on Google's virtual TV, not on a real TV or Chromecast. What that couldn't show is marked with ◦ below.
 
 ## What you need
 
-* **Android 9 or newer**, which every TV with Google TV has.
+* **Android 9 or newer**, which every TV with Google TV has, and both models of the Chromecast with Google TV, 4K and HD. (The Chromecasts without a remote can't run apps.)
 * **A WebDAV server** ([tips](SERVER.md)) and, for posters and descriptions, **a free [TMDB key](https://www.themoviedb.org/settings/api)**.
 
 No root, and for playing no computer either.
 
 ## Install
 
-Google's store doesn't have Lantern. Download [Lantern-1.0.0-googletv.apk](https://github.com/craigjduffy/lantern/releases/download/googletv-v1.0.0/Lantern-1.0.0-googletv.apk) and put it on the TV from a computer in the same network: Windows, macOS or Linux, with `adb` from Google's [platform tools](https://developer.android.com/tools/releases/platform-tools).
+Google's store doesn't have Lantern. Download [Lantern-1.1.0-googletv.apk](https://github.com/craigjduffy/lantern/releases/download/googletv-v1.1.0/Lantern-1.1.0-googletv.apk) and put it on the TV from a computer in the same network: Windows, macOS or Linux, with `adb` from Google's [platform tools](https://developer.android.com/tools/releases/platform-tools).
 
-1. On the TV: *Settings → System → About*, and press OK seven times on *Android TV OS build*. Now there is *Settings → System → Developer options*. Switch *USB debugging* on there; some TVs call it *ADB debugging* or *Network debugging*.
-2. On the computer, with the TV's address from *Settings → Network & Internet*:
+1. On the TV: *Settings → System → About*, and press OK seven times on *Android TV OS build*. Now there is *Settings → System → Developer options*.
+2. Connect the computer. Which of the two ways it is, *Developer options* shows:
+
+   **Wireless debugging**, as on a Chromecast with Google TV: switch it on, open it, and choose *Pair device with pairing code*. Enter the address with its number behind the colon, and then the code:
+
+   ```bash
+   adb pair TV_ADDRESS:PORT
+   ```
+
+   Then connect to the address on the page *Wireless debugging* itself. The number behind the colon is another one there, and a new one after every restart:
+
+   ```bash
+   adb connect TV_ADDRESS:PORT
+   ```
+
+   **USB debugging**, *ADB debugging* or *Network debugging*, as on many TVs: switch it on, take the TV's address from *Settings → Network & Internet*, and choose *Allow* when the TV asks:
 
    ```bash
    adb connect TV_ADDRESS
    ```
-
-   The TV asks whether it may: choose *Allow*.
 3. In the folder with the file:
 
    ```bash
-   adb install Lantern-1.0.0-googletv.apk
+   adb install -r Lantern-1.1.0-googletv.apk
    ```
 4. Switch debugging off again.
-
-If there is *Wireless debugging* instead, open it, choose *Pair device with pairing code*, and enter the address and the code that it shows before step 2:
-
-```bash
-adb pair TV_ADDRESS:PORT
-```
 
 **Without a computer:** get the file onto the TV with an app from its Play Store, such as *Downloader*, which takes the address of the file, or *Send files to TV*. Then open it there, and allow that app to install others when the TV asks.
 
@@ -44,9 +50,16 @@ A new version goes over the old one in the same way; settings and history stay. 
 
 ## What is different from the LG
 
-**The picture** ◦ goes to the TV's own decoder in 4K, HDR10, HDR10+, HLG and Dolby Vision, whichever of these the TV has. Dolby Vision from a UHD Blu-ray (profile 7) is shown as HDR10, because hardly any TV can decode it. Films run at their own 24 pictures a second if the TV's settings allow it: *Display & Sound → Advanced display settings → Match content frame rate → Always* (Android 12 or newer).
+**The picture** ◦ goes to the device's own decoder in 4K, HDR10, HDR10+, HLG and Dolby Vision, whichever of these it and the TV have. Dolby Vision from a UHD Blu-ray (profile 7) is shown as HDR10, because hardly any device can decode it. If the TV has no Dolby Vision, the film goes there as HDR10 or HDR10+.
 
-**The sound** goes to the TV, soundbar or receiver as it is, if that says it can take it ◦, Dolby Atmos included. What it can't, Lantern decodes itself: also DTS, DTS-HD and TrueHD, for which the LG needs the helper. If a soundbar stays silent, *Settings → Surround sound: Decoded here* helps.
+**Films run at their own 24 pictures a second** ◦ if the settings allow it (Android 12 or newer). Without that they judder a little.
+
+* On a Chromecast: *Settings → Display & Sound → Match content frame rate → Non-seamless*. The TV then goes dark for two or three seconds before a film, and Lantern starts the film after that, so that nothing of it is missed.
+* On a TV: *Settings → Display & Sound → Advanced display settings → Match content frame rate → Always*.
+
+**The sound** goes to the TV, soundbar or receiver as it is, if that says it can take it ◦, Dolby Atmos included. What it can't, Lantern decodes itself: also DTS, DTS-HD and TrueHD, for which the LG needs the helper. A Chromecast passes on Dolby Digital and Dolby Digital Plus, with Atmos, but never DTS or TrueHD, so those always arrive decoded. If a soundbar stays silent, *Settings → Surround sound: Decoded here* helps.
+
+**On a Chromecast** there are two more things to know. The HD model has a decoder for up to 1080p: it can't play films in 4K, and Lantern says so. And a box can't tell whether the TV is still on, so after three hours without a button Lantern asks before it begins the next episode.
 
 **Buttons.** Remotes for Google TV have no coloured buttons. Instead, hold OK down: during a film for *What did they say?*, on an episode to mark it watched or to delete it. Buttons for pause, next and channels work if there are any, and so does “Hey Google, pause” ◦.
 

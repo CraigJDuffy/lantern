@@ -3,7 +3,6 @@ package lantern.tv
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.hardware.display.DisplayManager
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.net.Uri
@@ -42,11 +41,11 @@ class Page(private val main: Main) {
     @JavascriptInterface fun pause() = ui { main.film.play(false) }
     @JavascriptInterface fun seek(ms: Double) = ui { main.film.seek(ms.toLong()) }
     @JavascriptInterface fun audio(i: Int) = ui { main.film.audio(i) }
+    @JavascriptInterface fun watching(on: Boolean) = ui { main.film.watching(on) }
 
     /* ---- the TV ---- */
     @JavascriptInterface fun facts(): String {
-        val d = main.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
-        @Suppress("DEPRECATION") val hdr = (if (Build.VERSION.SDK_INT >= 34) d.mode.supportedHdrTypes else d.hdrCapabilities?.supportedHdrTypes) ?: IntArray(0)
+        val screen = main.film.screen
         val dv = try { MediaCodecUtil.getDecoderInfo(MimeTypes.VIDEO_DOLBY_VISION, false, false) != null } catch (_: MediaCodecUtil.DecoderQueryException) { false }
         val able = AudioCapabilities.getCapabilities(main, AudioAttributes.DEFAULT, null); val am = main.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val usual = AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build().platformAudioAttributes
@@ -54,9 +53,10 @@ class Page(private val main: Main) {
         val out = to.firstOrNull() ?: AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
         return JSONObject()
             .put("picture", JSONArray(listOf(Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION to "Dolby Vision", Display.HdrCapabilities.HDR_TYPE_HDR10_PLUS to "HDR10+", Display.HdrCapabilities.HDR_TYPE_HDR10 to "HDR10", Display.HdrCapabilities.HDR_TYPE_HLG to "HLG")
-                .filter { (t, _) -> t in hdr && (dv || t != Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION) }.map { it.second }))
+                .filter { (t, _) -> screen.shows(t) && (dv || t != Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION) }.map { it.second }))
             .put("sound", JSONArray(listOf(C.ENCODING_AC3 to "Dolby Digital", C.ENCODING_E_AC3 to "Digital Plus", C.ENCODING_E_AC3_JOC to "Atmos", C.ENCODING_DOLBY_TRUEHD to "TrueHD", C.ENCODING_DTS to "DTS", C.ENCODING_DTS_HD to "DTS-HD")
                 .filter { (e, _) -> able.supportsEncoding(e) }.map { it.second }))
+            .put("box", screen.box).put("rate", screen.matches)
             .put("out", if (out == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) "tv_speaker" else "other").put("name", when (out) {
                 AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "TV speakers"; AudioDeviceInfo.TYPE_HDMI -> "HDMI"; AudioDeviceInfo.TYPE_HDMI_ARC -> "HDMI ARC"; AudioDeviceInfo.TYPE_HDMI_EARC -> "HDMI eARC"
                 AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLUETOOTH_SCO, AudioDeviceInfo.TYPE_BLE_HEADSET, AudioDeviceInfo.TYPE_BLE_SPEAKER -> "Bluetooth"

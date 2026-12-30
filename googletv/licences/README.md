@@ -11,4 +11,6 @@ Lantern's own code is under the [MIT licence](../../LICENSE). The finished app a
 | Python 3.11.17 | [python/cpython](https://github.com/python/cpython/tree/v3.11.17) | [PSF licence](Python.txt) |
 | in it: OpenSSL (Apache 2.0), SQLite (public domain), libffi (MIT), bzip2 and xz (both free to use) | [openssl.org](https://www.openssl.org), [sqlite.org](https://www.sqlite.org), [libffi](https://github.com/libffi/libffi), [bzip2](https://sourceware.org/bzip2/), [xz](https://tukaani.org/xz/) | see there |
 
+One thing in it is not as it came: since 29 December 2026, building the app changes a single instruction in the 32-bit half of FFmpeg's library, so that TrueHD is decoded by FFmpeg's general code there and not by its special code for ARM, which can crash. Where and how is in [app/build.gradle.kts](../app/build.gradle.kts).
+
 Because of the first line the finished app as a whole may only be passed on under the GPL 3.0. Its source is this repository, at the tag of the release, together with the addresses in the table; how to build it is in [docs/GOOGLETV.md](../../docs/GOOGLETV.md#build-it).
